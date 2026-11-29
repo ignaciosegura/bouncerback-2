@@ -1,7 +1,7 @@
 {
   "name": "bouncerback",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Retro-inspired 2D arcade game",
   "author": "Nik Nak Studio",
   "type": "module",
