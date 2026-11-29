@@ -678,6 +678,31 @@ Out of scope: the menus, the end-of-level interstitials, per-color decay times (
 - `docs/project-structure.md`: `src/effects/phosphor/`.
 - `docs/implementation-status.md`: Phase 61.
 
+### Phase 62 — No paddles from presses near the core
+
+**Goal**
+
+A player who taps or clicks the core to capture an atom, and misses (too early, too late, or slightly off the core), must not move a paddle. Today, in `GameEngine.onPointerDown`, a press within `CAPTURE_TAP_RADIUS` of the core with nothing to capture, or any press just outside that radius, falls through to `startPaddleDrag`, so a paddle appears and is set on release.
+
+**Choices** (confirmed with the user)
+
+- **Every pointer:** mouse, touch and pen. The controller is unaffected (its sticks give an angle, not a position).
+- **Every level**, with or without a core action, so the controls work the same everywhere.
+- **Dead zone:** a circle around the core whose radius is two thirds of `RING_RADIUS` (a new constant, `PADDLE_DEAD_ZONE_RADIUS = RING_RADIUS * 2 / 3`, in `GameEngine.js`). A press closer to the core than that places no paddle and does nothing else, unless the core checks before it take the press.
+
+**Implementation**
+
+- `onPointerDown`: the core checks run first and are unchanged: capture (on release), the charged atom hold, and atom creation in the time-backwards level. After them, a press at `Math.hypot(x, y) < PADDLE_DEAD_ZONE_RADIUS` returns. The press is in the arena's local coordinates, through the CRT's curved glass, as now. This also removes the paddle that a press on the core used to place in the time-backwards level when it couldn't create an atom.
+- A press outside the dead zone places and drags a paddle as before; once dragging, the pointer may move into the dead zone (only the angle counts).
+- `onPointerUp` needs no change: an ignored press leaves no dragged paddle, so `setPaddle` does nothing.
+
+**Docs** (as part of the implementation)
+
+- `docs/game-rules.md`, "Player input mechanics → Paddles": presses inside the inner circle (two thirds of the ring's radius) place no paddle.
+- `docs/design-decisions.md`: the reason (missed core taps moved paddles) and the choices above.
+- `docs/game-instructions.md` (How To Play): unchanged, by the user's choice. The dead zone only prevents occasional mistakes, and players will assume the controls work as expected.
+- `docs/implementation-status.md`: Phase 62.
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -734,3 +759,8 @@ Out of scope: the menus, the end-of-level interstitials, per-color decay times (
 - Phosphor persistence (Phase 61): Touch input still lands where the shapes are shown (`toScene` unchanged).
 - Phosphor persistence (Phase 61): No console warnings on leaving a level (teardown order: the final pass is destroyed before the history textures).
 - Phosphor persistence (Phase 61): `npm run lint` passes.
+- No paddles near the core (Phase 62): `npm run lint` and `npm run build` pass.
+- No paddles near the core (Phase 62): In the browser, with the mouse and with touch (device emulation): in a capture level, a press inside the dead zone with nothing to capture does nothing; a press outside it places a paddle; a capture at the core still works; a drag started outside the dead zone follows the pointer inside it.
+- No paddles near the core (Phase 62): Levels without capture: a press inside the dead zone does nothing.
+- No paddles near the core (Phase 62): Charged atom hold and time-backwards levels: holding and creating atoms still work; a press on the core that can't hold or create does nothing.
+- No paddles near the core (Phase 62): Controller: unchanged.

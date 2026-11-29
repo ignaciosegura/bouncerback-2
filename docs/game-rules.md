@@ -72,6 +72,8 @@ The paddle's exact position on the circumference of the ring will be calculated 
 To help the player set the paddles at the exact desired place, two events will be used: onMouseDown the paddle will be drawn, but inactive. The user can drag 
 the mouse while holding the left-click button (or doing the equivalent gesture with a touchscreen), and the paddle will rotate around the core following the mouse position. When the user releases the button, the paddle will be set at the current position.
 
+A press (mouse, touch or pen) closer to the core than two thirds of the ring's radius places no paddle, in every level, so a tap that misses the core (too early, too late or a little off) doesn't move a paddle by mistake. Presses on the core still capture, hold or create atoms as their level's mechanics say. A drag started further out can still move inside that circle: only the angle counts. The circle isn't drawn, and the How To Play text doesn't mention it.
+
 The paddle's lifetime (the `paddles.duration` value in the level file) starts counting when the paddle is set (on release), not when the button is pressed. While the player is dragging, the paddle is inactive and doesn't expire. Once set, the paddle fades out gradually during the second half of its lifetime so the player can see how much time it has left, and it flashes every time it bounces an atom (see "Visual feedback" in `graphical-specs.md`; planned for the second development cycle).
 
 While the player is placing a new paddle and the paddle count means an existing paddle will disappear when the new one is set ("first in, first out"), that paddle turns red, so its removal doesn't come as a surprise (see "Visual feedback" in `graphical-specs.md`).

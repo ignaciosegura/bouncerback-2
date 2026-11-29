@@ -40,6 +40,8 @@ const CORE_CROSSING_DISTANCE = CORE_RADIUS + ATOM_RADIUS
 const MAX_PULSES_PER_CROSSING = 3
 // Taps this close to the core target the atom crossing it (generous for small touch screens)
 const CAPTURE_TAP_RADIUS = 60
+// Presses closer to the core than this place no paddle, so a missed tap on the core doesn't move one
+const PADDLE_DEAD_ZONE_RADIUS = RING_RADIUS * 2 / 3
 
 const START_DELAY = 3 // seconds before the timer, spawns and music start: the menu music fades out, the player gets ready
 // Level start animation, inside the start delay: the ring grows in, then the core
@@ -438,9 +440,10 @@ export default class GameEngine {
     const { x, y } = this.playfield.toLocal(this.scenePoint(event.global))
     // A press on a capturable atom places no paddle: with the hold mechanic it holds the atom,
     // otherwise it captures it on release
-    if (Math.hypot(x, y) <= CAPTURE_TAP_RADIUS) {
+    const distance = Math.hypot(x, y)
+    if (distance <= CAPTURE_TAP_RADIUS) {
       if (this.level.timeGoesBackwards) {
-        // Nothing is captured: a press on the core creates an atom (or, if it can't, sets a paddle)
+        // Nothing is captured: a press on the core creates an atom (if it can't, it does nothing)
         if (this.createHeldAtom(`pointer:${event.pointerId}`)) return
       } else if (this.level.chargedAtomHold) {
         if (this.holdNearest(`pointer:${event.pointerId}`)) return
@@ -449,6 +452,7 @@ export default class GameEngine {
         return
       }
     }
+    if (distance < PADDLE_DEAD_ZONE_RADIUS) return
 
     this.startPaddleDrag(event.pointerId, Math.atan2(y, x))
   }
