@@ -34,7 +34,7 @@ Every value is derived from the level file. Let `spb` (seconds per beat) be `60 
 
 ### Max score
 
-The score ceiling is an estimate under a fixed set of assumptions, so that levels can be compared with each other. It is calculated by `maxScore()` in `src/game/maxScore.js`, which the game also shows, unrounded, as MAX on the Game Over and You Win! screens: a change to it changes both. It is not a promise that the number can be reached.
+The score ceiling is an estimate under a fixed set of assumptions, so that levels can be compared with each other. It is calculated by `maxScore()` in `src/game/maxScore.js`, which the game can also show, unrounded, as MAX on the Game Over and You Win! screens: a change to it changes both. MAX is hidden on those screens for now (some players found it confusing): `SHOW_MAX_SCORE` in `src/screens/ResultScreen.jsx` turns it back on. It is not a promise that the number can be reached.
 
 Assumptions:
 
