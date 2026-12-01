@@ -703,6 +703,27 @@ A player who taps or clicks the core to capture an atom, and misses (too early, 
 - `docs/game-instructions.md` (How To Play): unchanged, by the user's choice. The dead zone only prevents occasional mistakes, and players will assume the controls work as expected.
 - `docs/implementation-status.md`: Phase 62.
 
+### Phase 63 — Core press animation
+
+**Goal**
+
+A press on the core when nothing can happen (no atom to capture, hold or create) gave no visual feedback, so the player couldn't tell the core is interactive and responds only at certain moments. Every press on the core now animates it.
+
+**Choices** (from the user)
+
+- On the press, the core's radius shrinks to 90% in 0.25 s, linear, and stays there until the release. On the release it grows back to its normal radius in 0.1 s, linear. Values in `src/game/corePressSettings.js`.
+- Every press on the core, whatever it does: mouse, touch, pen, and the controller's capture buttons.
+
+**Implementation**
+
+- `GameEngine.coreInputs`: the inputs pressing the core (`pointer:<id>`, `button:<button>`). A pointer press within `CAPTURE_TAP_RADIUS` adds itself (the area the core's actions already use); a capture button pressed during play adds itself. Their release removes them; a pause clears the set.
+- `updateCorePress` (each frame of play): moves `corePressScale` linearly toward `PRESSED_SCALE` while any input is pressing, toward 1 otherwise, and redraws the core only when the size changes (redrawn, not scaled, so the outline keeps its width).
+
+**Docs**
+
+- `docs/graphical-specs.md`, "Visual feedback": the core press.
+- `docs/design-decisions.md`, `docs/project-structure.md`, `docs/implementation-status.md`.
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -764,3 +785,8 @@ A player who taps or clicks the core to capture an atom, and misses (too early, 
 - No paddles near the core (Phase 62): Levels without capture: a press inside the dead zone does nothing.
 - No paddles near the core (Phase 62): Charged atom hold and time-backwards levels: holding and creating atoms still work; a press on the core that can't hold or create does nothing.
 - No paddles near the core (Phase 62): Controller: unchanged.
+- Core press animation (Phase 63): `npm run lint` and `npm run build` pass.
+- Core press animation (Phase 63): In every level, a mouse or touch press on the core shrinks it to 90% in 0.25 s and keeps it there while held; the release grows it back in 0.1 s. A quick tap shrinks it partly and grows it back from there. The outline keeps its width.
+- Core press animation (Phase 63): It plays whatever the press does: capture, hold, atom creation (time-backwards level) or nothing. A press away from the core (a paddle) doesn't move the core.
+- Core press animation (Phase 63): Controller: each capture button does the same. Two presses at once: the core grows back only after the last release.
+- Core press animation (Phase 63): Pausing with the core pressed: on resume it grows back. Not during the start delay, the core collapse or the interstitials.

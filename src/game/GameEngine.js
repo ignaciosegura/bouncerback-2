@@ -7,6 +7,7 @@ import { CHARGED_ATOM_HOLD_SETTINGS } from './chargedAtomHoldSettings.js'
 import { INTERSTITIAL_SETTINGS, INTERSTITIAL_CRT_OVERRIDES } from './interstitialSettings.js'
 import { TIME_BACKWARDS_SETTINGS } from './timeBackwardsSettings.js'
 import { RING_COLLAPSE_SETTINGS } from './ringCollapseSettings.js'
+import { CORE_PRESS_SETTINGS } from './corePressSettings.js'
 import { cutoffSeconds, initialAtomPlan, maxChargeFor, randomCharge } from './timeBackwards.js'
 import { easeInOutQuad, easeInQuad, easeOutQuad } from './easing.js'
 import { clamp } from '../utils/math.js'
@@ -148,6 +149,10 @@ export default class GameEngine {
     this.captureCircles = [] // capture bursts in progress
     this.corePresses = new Set() // pointers pressed on a capturable atom: they capture on release
     this.heldCaptureButtons = new Set() // controller capture buttons pressed during play: they capture on release
+    // Inputs pressing the core ('pointer:<id>' or 'button:<button>'), whatever the press does:
+    // the core shrinks while there is at least one. `corePressScale` is its current radius factor
+    this.coreInputs = new Set()
+    this.corePressScale = 1
     // Charged atom hold: only one atom can be held at a time. `input` ('pointer:<id>' or
     // 'button:<button>') is what holds it, `atomHoldScoringPerSecond` the points it earns per
     // second, `owed` the points earned and not paid yet
@@ -396,6 +401,7 @@ export default class GameEngine {
     // A press held into the pause doesn't capture when released
     this.corePresses.clear()
     this.heldCaptureButtons.clear()
+    this.coreInputs.clear()
     this.stopHoldLoop(this.held)
     this.pausedHeld = this.held
     this.held = null
@@ -442,6 +448,7 @@ export default class GameEngine {
     // otherwise it captures it on release
     const distance = Math.hypot(x, y)
     if (distance <= CAPTURE_TAP_RADIUS) {
+      this.coreInputs.add(`pointer:${event.pointerId}`)
       if (this.level.timeGoesBackwards) {
         // Nothing is captured: a press on the core creates an atom (if it can't, it does nothing)
         if (this.createHeldAtom(`pointer:${event.pointerId}`)) return
@@ -471,6 +478,7 @@ export default class GameEngine {
   }
 
   onPointerUp = (event) => {
+    this.coreInputs.delete(`pointer:${event.pointerId}`)
     if (this.releaseContinue(`pointer:${event.pointerId}`)) return
     if (this.corePresses.delete(event.pointerId)) {
       if (!this.paused) this.captureAtCore()
@@ -497,10 +505,12 @@ export default class GameEngine {
     const backwards = this.level.timeGoesBackwards
     for (const button of CAPTURE_BUTTONS) {
       if (this.gamepad.wasPressed(button)) {
+        this.coreInputs.add(`button:${button}`)
         if (backwards) this.createHeldAtom(`button:${button}`)
         else if (this.level.chargedAtomHold) this.holdNearest(`button:${button}`)
         else this.heldCaptureButtons.add(button)
       } else if (this.gamepad.wasReleased(button)) {
+        this.coreInputs.delete(`button:${button}`)
         if (backwards || this.level.chargedAtomHold) this.releaseHold(`button:${button}`)
         else if (this.heldCaptureButtons.delete(button)) released = true
       }
@@ -697,6 +707,19 @@ export default class GameEngine {
     this.emitter.draw(CORE_RADIUS * core)
   }
 
+  // The core shrinks linearly while pressed and grows back linearly when released, from whatever
+  // size it has. Redrawn (not scaled) like every core size change, only while the size changes
+  updateCorePress (dt) {
+    const { PRESSED_SCALE, PRESS_SECONDS, RELEASE_SECONDS } = CORE_PRESS_SETTINGS
+    const travel = 1 - PRESSED_SCALE
+    const scale = this.coreInputs.size > 0
+      ? Math.max(PRESSED_SCALE, this.corePressScale - travel * dt / PRESS_SECONDS)
+      : Math.min(1, this.corePressScale + travel * dt / RELEASE_SECONDS)
+    if (scale === this.corePressScale) return
+    this.corePressScale = scale
+    this.emitter.draw(CORE_RADIUS * scale)
+  }
+
   updatePlaying (dt) {
     this.time += dt
     const timeLeft = this.level.timerTenths / 10 - this.time
@@ -724,6 +747,7 @@ export default class GameEngine {
     if (expired) this.updatePaddleWarnings()
 
     this.payHeld(dt)
+    this.updateCorePress(dt)
 
     const step = this.atomSpeed * dt
     for (let i = this.atoms.length - 1; i >= 0; i--) {
