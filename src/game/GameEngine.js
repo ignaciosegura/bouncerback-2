@@ -110,7 +110,6 @@ export default class GameEngine {
   // `oldTv`: the Settings "OLD TV" switch (the CRT layers); changed mid-level with setOldTv()
   constructor (level, callbacks, { oldTv = true, waitForBegin = false } = {}) {
     this.oldTv = oldTv
-    this.postProcessing = POST_PROCESSING_ENABLED && (ZOOM_BLUR_ENABLED || oldTv)
     this.level = level
     this.callbacks = callbacks
     this.app = new Application()
@@ -252,6 +251,17 @@ export default class GameEngine {
     this.buildPostProcessing()
   }
 
+  // Whether the CRT layers are on: the OLD TV switch, but always on an interstitial. It's a still
+  // picture, so their cost doesn't matter there
+  get crtShown () {
+    return this.oldTv || this.interstitialScene !== null
+  }
+
+  // Whether what's on screen goes through the post-processing
+  get postProcessing () {
+    return POST_PROCESSING_ENABLED && (ZOOM_BLUR_ENABLED || this.crtShown)
+  }
+
   // Puts the arena (or the interstitial picture in its place) on the stage, through the
   // post-processing or straight. Called again when the OLD TV switch changes mid-level and when the
   // picture appears, so it first takes down the previous chain.
@@ -271,7 +281,7 @@ export default class GameEngine {
         this.zoomBlur = new ZoomBlurEffect(renderer)
         effects.push(this.zoomBlur)
       }
-      if (this.oldTv) {
+      if (this.crtShown) {
         // The trails go before the bloom and the CRT, so they're fringed and curved like the rest.
         // The still picture has nothing to trail, and the arena's history would linger over it.
         if (PHOSPHOR_ENABLED && !this.interstitialScene) {
@@ -302,7 +312,6 @@ export default class GameEngine {
   setOldTv (on) {
     if (on === this.oldTv) return
     this.oldTv = on
-    this.postProcessing = POST_PROCESSING_ENABLED && (ZOOM_BLUR_ENABLED || on)
     // Not mounted yet: buildScene() picks it up
     if (!this.mounted) return
     this.buildPostProcessing()

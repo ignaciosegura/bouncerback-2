@@ -803,6 +803,14 @@ It needs only `isDemo` and `dev:demo` from Phase 64. It was done before Phase 64
 
 ---
 
+### Phase 68 — Interstitials always with the OLD TV look
+
+The end-of-level pictures always get the bloom and the CRT, even with OLD TV off. They are still, so the frame rate doesn't matter, and the darker picture keeps the white text readable. The switch itself, the arena and the menus don't change.
+
+- `src/game/GameEngine.js`: the getter `crtShown` (OLD TV on, or an interstitial on screen) decides whether the chain has the bloom and the CRT. `postProcessing` is now a getter too, derived from it.
+
+---
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -884,3 +892,4 @@ It needs only `isDemo` and `dev:demo` from Phase 64. It was done before Phase 64
 - DEMO in the logo (Phase 67): Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.
 - DEMO in the logo (Phase 67): 1280x800, a wide phone shape and a small window: the word keeps its place relative to the K, and touches neither PLAY nor the gamepad indicator's text.
 - DEMO in the logo (Phase 67): Full build: the logo is unchanged and the bundle doesn't contain the DEMO path. `npm run lint` passes.
+- Interstitials' OLD TV look (Phase 68): with OLD TV off, the arena is drawn flat and the interstitial after it has the bloom and the CRT. A tap continues to the result screen as before. With OLD TV on nothing changes.

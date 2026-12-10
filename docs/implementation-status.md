@@ -84,15 +84,17 @@ Legend: `[x]` done · `[ ]` pending · `[~]` won't do
 - [x] **Phase 61** — Phosphor persistence (with OLD TV on, bright things that move in the arena leave fading trails, like a CRT phosphor's afterglow; history kept in two low-resolution textures taking turns, `max` of the scene and the faded history, decay set in seconds as a half-life, a per-frame cut-off so faint values reach black; trails drift to cyan as they fade (freshness in the history's alpha); not on the interstitials or the menus; tunable in `phosphorSettings.js`, switch `PHOSPHOR_ENABLED`) — *lint and build pass; not checked on screen yet, values to tune by eye*
 - [x] **Phase 62** — No paddles from presses near the core (a mouse, touch or pen press closer to the core than two thirds of the ring's radius places no paddle, in every level; the core's capture, hold and atom creation still come first; the controller is unchanged; How To Play text unchanged) — *lint and build pass; not checked on screen yet*
 - [x] **Phase 63** — Core press animation (every press on the core, mouse, touch, pen or a controller capture button, shrinks it linearly while held and grows it back linearly on release, whatever the press does; during play only; tunable in `corePressSettings.js`) — *lint passes; not checked on screen yet*
+- [x] **Phase 68** — Interstitials always with the OLD TV look (bloom and CRT on the end-of-level pictures even with OLD TV off; the arena and the menus still follow the switch) — *checked in headless Chrome with OLD TV off*
 
-## Web Demo (Phases 64–67) — ✅ Complete
+## Web Demo (Phases 64–67 and 69) — ⏳ Pending
 
-The demo build for the web (`vite --mode demo`), now complete; its phases are in `docs/archive/cycle-3.md`.
+The demo build for the web (`vite --mode demo`), planned in `docs/implementation-plan.md`; completed phases go to `docs/archive/cycle-3.md`.
 
 - [x] **Phase 64** — Demo build mode, levels 1–4 only (`npm run build:demo`; unused music, pictures and sounds left out of the build by a Vite plugin that reads the level files, and checked after every demo build; `build:deploy` now uploads the demo) — *levels 1–4 played to the end in headless Chrome, with extra lives; not deployed yet*
 - [x] **Phase 65** — Locked levels 5–9 on the demo's Level Select (drawn like any locked level, they never unlock; only their number and tier are in the demo) — *checked in headless Chrome with mouse, touch and a simulated controller, Konami Code included; not tried with a real one*
 - [x] **Phase 66** — Demo interstitial for level 4 (a picture and text that send the player to the full game at itch.io, set by the level file's optional `demo` object; each build has only its own) — *checked in headless Chrome at 1280x720 and 844x390; not checked on a real phone*
 - [x] **Phase 67** — "DEMO" in the Main Menu logo (vector outlines of the game's font at 51px, under the wordmark and flush with its right edge, drawn with the logo so the CRT processes it; it doesn't blink; adds `isDemo` and `npm run dev:demo`) — *checked in headless Chrome at 1920x1080, 1280x800, 844x390 and 640x480; not checked on a real phone*
+- [ ] **Phase 69** — FULL GAME button on the demo's You Win! screen (opens the itch.io page, after the demo's last level)
 
 ## Time Goes Backwards (Anticoherence) — ✅ Complete
 

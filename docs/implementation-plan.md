@@ -45,6 +45,46 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
+### Phase 69 — FULL GAME button on the demo's You Win! screen
+
+**Goal**
+
+A player who beats the demo's last level can open the full game's page at itch.io with one press. Today level 4's interstitial gives the address as plain text, which the player would have to type.
+
+**Choices** (proposed, to be confirmed by the user)
+
+- **Label: `FULL GAME`.** It says what it leads to, and at nine characters it's as long as TRY AGAIN and MAIN MENU, so it fits the usual button width.
+- **Only in the demo, and only after beating its last level** (level 4). After levels 1–3 the next thing to do is the next level. Game Over never shows it.
+- **First button, above TRY AGAIN.** It's what the interstitial just told the player about, and it's the one the controller selects on arrival.
+- **It doesn't blink.** Only the Intro button and the levels still to beat do ("Blinking buttons" in `docs/graphical-specs.md`).
+- **It opens a new tab**, like the Credits screen's buttons. The game stays on You Win!.
+- **The interstitial doesn't change.** A tap there continues, so a link in its text could be opened by accident. The address stays as text, for whoever wants to note it down.
+
+**Implementation**
+
+- `src/utils/openLink.js` (new): `openLink(url)`, moved out of `CreditsScreen.jsx`, which imports it. Two screens use it now.
+- `src/screens/ResultScreen.jsx`: accepts `children`, extra buttons drawn in the menu before TRY AGAIN. `GameOverScreen` passes none.
+- `src/screens/YouWinScreen.jsx`: a `FULL_GAME_URL` constant (`https://manfromspacemusic.itch.io/bouncerback`) and, when the new `showFullGame` prop is true, the FULL GAME button. The address is also in level 4's `demo` text: each one names the other in a comment or in the docs, since JSON can't hold comments.
+- `src/App.jsx`: passes `showFullGame={isDemo && level === levels.at(-1)}` to `YouWinScreen` only.
+- No CSS expected: the screen is centered vertically, so a third button with the usual gap moves the group up by about half a button and its gap (about 66px at the 1080px reference). Check that it fits small screens.
+
+**Docs**
+
+- `docs/navigation.md`, "You Win! Screen", and `docs/graphical-specs.md`: the button and when it's shown.
+- `docs/info-for-testers.md`, "Web demo"; `docs/project-structure.md`: `openLink.js`.
+- `docs/design-decisions.md`, "Web demo": the choices above.
+- `docs/implementation-status.md`: Phase 69.
+
+**Verification**
+
+- Demo: after beating level 4, You Win! shows FULL GAME, TRY AGAIN and MAIN MENU. FULL GAME opens the itch.io page in a new tab, and the game is still on You Win! behind it. After levels 1–3, and on Game Over, there are only the two usual buttons.
+- Mouse, touch and controller. The controller arrives with FULL GAME selected. Check in Chrome, Firefox and Safari that the new tab opens from a controller press: browsers may block a tab that doesn't come from a click, a tap or a key. If one does, decide then what to do (the Credits buttons would have the same problem).
+- The tap that leaves the interstitial never reaches the button.
+- 1920x1080, 1280x800, a phone shape and a small window: nothing is cut off.
+- Full build: You Win! doesn't change after any level, and the itch.io address isn't in the build. `npm run lint` passes.
+
+---
+
 ### Phase D1 — Desktop test build for the Steam Deck
 
 **Goal**
