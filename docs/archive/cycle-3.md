@@ -726,6 +726,21 @@ A press on the core when nothing can happen (no atom to capture, hold or create)
 
 ---
 
+### Phase 64 — Web demo: demo build mode, levels 1–4 only
+
+The web demo is the same code built with `vite build --mode demo`, with only levels 1–4 and the music, sound effects and pictures they use. The rest isn't in `dist/` at all. The general choices for the demo are in `docs/design-decisions.md`, "Web demo". `src/demo.js` (`isDemo`) and `npm run dev:demo` already existed, from Phase 67.
+
+**Implementation**
+
+- `scripts/vite-game-content.js` (new), registered in `vite.config.js`: reads the level files in Node and generates the virtual module `virtual:game-content`, with `levelFiles`, `lockedLevels` (number and tier of the levels left out, for Phase 65), `trackUrls`, `sfxUrls` and `interstitialUrls`. `DEMO_LAST_LEVEL` sets where the demo ends, and the `SOUND_RULES` table which levels can play each sound. A sound without a rule, or a track that doesn't exist, makes the build fail. In the dev server the module is made again when a level file changes, or when a sound or picture is added or removed.
+- `src/game/levelLoader.js` and `src/audio/soundManager.js` import from it instead of using `import.meta.glob`. `highestTier` follows from the levels in the build, so the progress saved by the full game is held at tier 1 in the demo, with no change in `levelProgress.js`. The Konami Code needed no change either.
+- `src/audio/screenTracks.js` (new): `MENU_TRACK`, `GAME_OVER_TRACK` and `YOU_WIN_TRACK`, moved out of `soundManager.js` (which exports them again) so the plugin can read them in Node.
+- `scripts/check-demo-build.js` (new), run by `build:demo`: compares by content what is in `dist/` with the demo's list. It also looks inside the scripts, because Vite writes files under 4 kB (several sound effects) into them as base64 instead of giving them a file.
+- `package.json`: `build:demo`, and `build:deploy` now builds the demo.
+- The full build no longer ships the pictures no level uses (`circles_5.png`, `doctor_1.png`, `void.png`).
+
+---
+
 ### Phase 67 — "DEMO" in the Main Menu logo
 
 The demo's Main Menu logo has the word DEMO, uppercase, under the end of the wordmark (`docs/mockups/MAIN MENU (demo).png`). It's part of the logo's vector art, drawn by PixiJS with the letters, so the CRT effect processes it when OLD TV is on.
@@ -829,6 +844,10 @@ It needs only `isDemo` and `dev:demo` from Phase 64. It was done before Phase 64
 - Core press animation (Phase 63): It plays whatever the press does: capture, hold, atom creation (time-backwards level) or nothing. A press away from the core (a paddle) doesn't move the core.
 - Core press animation (Phase 63): Controller: each capture button does the same. Two presses at once: the core grows back only after the last release.
 - Core press animation (Phase 63): Pausing with the core pressed: on resume it grows back. Not during the start delay, the core collapse or the interstitials.
+- Demo build (Phase 64): `npm run build:demo`: the check passes, and the build has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png`, level 4's picture (its full-game one until Phase 66), and the sound effects `bounce`, `capture`, `destroy`, `launch`, `vortex_creation` and `silence` (inside the script: it's under 4 kB).
+- Demo build (Phase 64): Levels 1–4 play from start to end with music and effects, and with no "unknown sound effect" warning in the console. Level Select shows two rows (until Phase 65), also with the full game's progress saved in the browser.
+- Demo build (Phase 64): `node scripts/check-demo-build.js` fails on a full build, and lists the files that shouldn't be there.
+- Demo build (Phase 64): `npm run build`: all nine levels, all music, all sound effects, every picture a level uses. `npm run lint` and `npm run validate:levels` pass.
 - DEMO in the logo (Phase 67): `npm run dev:demo` at 1920x1080 with OLD TV off: a screenshot over the mockup matches, for the word and the buttons.
 - DEMO in the logo (Phase 67): OLD TV on: DEMO gets the scanlines, curvature and color fringes with the letters. Switching OLD TV in Settings and coming back keeps it so.
 - DEMO in the logo (Phase 67): Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.

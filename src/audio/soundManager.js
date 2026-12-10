@@ -1,15 +1,12 @@
 import { Howl } from 'howler'
+import { sfxUrls, trackUrls } from 'virtual:game-content'
 import { clamp } from '../utils/math.js'
 import { readSaved, writeSaved } from '../utils/savedData.js'
 
+export { GAME_OVER_TRACK, MENU_TRACK, YOU_WIN_TRACK } from './screenTracks.js'
+
 export const MIN_VOLUME = 0
 export const MAX_VOLUME = 9
-
-// Track played on every screen except gameplay (see docs/audio-map.md)
-export const MENU_TRACK = 'main_title.mp3'
-// Ambiences of the result screens; they play once, with no loop (see docs/audio-map.md)
-export const GAME_OVER_TRACK = 'game_over_lose.mp3'
-export const YOU_WIN_TRACK = 'game_over_win.mp3'
 
 // Gain at the top volume setting: -6 dB, so music and SFX at full volume can sum without clipping
 const MAX_GAIN = 10 ** (-6 / 20)
@@ -23,17 +20,10 @@ const STORAGE_KEYS = Object.freeze({
   sfx: 'bouncerback.sfxVolume'
 })
 
-function baseName (path) {
-  return path.split('/').pop()
-}
-
-const sfxUrls = import.meta.glob('../../assets/audio/*.{mp3,wav,flac}', { eager: true, query: '?url', import: 'default' })
-const trackUrls = import.meta.glob('../../assets/audio/tracks/*.mp3', { eager: true, query: '?url', import: 'default' })
-
 // Sound effects are small: load them all up front, keyed by name without extension ('bounce')
 const sfx = {}
-for (const [path, url] of Object.entries(sfxUrls)) {
-  sfx[baseName(path).replace(/\.(mp3|wav|flac)$/, '')] = new Howl({ src: [url] })
+for (const [name, url] of Object.entries(sfxUrls)) {
+  sfx[name] = new Howl({ src: [url] })
 }
 
 // Voice IDs of the voice-limited effects, oldest first, keyed like `sfx`
@@ -46,8 +36,8 @@ let pausedVoices = []
 // Tracks are large once decoded: each one is loaded when it starts (or is preloaded) and unloaded
 // when it stops. Keyed by file name ('learn.mp3'), as referenced by the level files' soundTrack field.
 const tracks = {}
-for (const [path, url] of Object.entries(trackUrls)) {
-  tracks[baseName(path)] = { url, howl: null, started: false }
+for (const [name, url] of Object.entries(trackUrls)) {
+  tracks[name] = { url, howl: null, started: false }
 }
 
 let musicVolume = readVolume(STORAGE_KEYS.music)

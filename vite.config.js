@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import gameContent from './scripts/vite-game-content.js'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), gameContent()],
   // Relative base so the build also loads from the Capacitor WebView
   base: './',
   build: {

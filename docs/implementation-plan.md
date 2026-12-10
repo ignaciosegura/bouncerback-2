@@ -45,7 +45,7 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
-### Web demo (Phases 64–66; Phase 67, the DEMO word in the logo, is done)
+### Web demo (Phases 65–66; Phases 64, the demo build, and 67, the DEMO word in the logo, are done)
 
 **Goal**
 
@@ -57,9 +57,9 @@ A demo build for the web, deployed in place of the full web version. It differs 
 
 Assets the demo doesn't use (the music of levels 5–9, the sound effects only they play, their interstitial pictures, level 4's full-game picture) are **not in the demo build**: not in `dist/`, and not uploaded.
 
-The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4's demo picture and text are still to come from the user, so Phase 66 waits for them. The other phases don't.
+The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4's demo picture and text are still to come from the user, so Phase 66 waits for them. Phase 65 doesn't.
 
-**Choices**
+**Choices** (the build parts are done, in Phase 64; kept here for the phases left)
 
 - **One codebase, a Vite build mode.** `vite build --mode demo` makes the demo, and a plain `vite build` makes the full game. The code reads the mode through one exported flag, `isDemo` in `src/demo.js` (added in Phase 67; like `isDesktop` in `src/desktop.js`), set from `import.meta.env.MODE`. A separate branch or a copy of the project would drift.
 - **Levels 1–4 are tiers 0 and 1**, so the demo stops cleanly at a tier boundary. Unlocking works as it does now: beating levels 2–4 unlocks nothing, because no playable tier comes after them.
@@ -87,20 +87,6 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
 
 ---
 
-#### Phase 64 — Demo build mode, levels 1–4 only
-
-- `src/demo.js` (`isDemo`) and `npm run dev:demo` already exist, from Phase 67.
-- `scripts/vite-game-content.js` (the plugin above), registered in `vite.config.js`. In `npm run dev` / `dev:demo` it watches `src/levels/` and reloads the module when a level file changes, as the glob does now.
-- `levelLoader.js`: levels and interstitial URLs come from `virtual:game-content`. `highestTier` and the tier gap check then use only the levels in the build, so `getLevelProgress` holds the saved tier at 1 in the demo. Progress saved by the full web version (same site) loads without errors.
-- `soundManager.js`: tracks and sound effects from `virtual:game-content`.
-- `scripts/check-demo-build.js`, and the `package.json` scripts above.
-- The Konami Code (Phase 53) unlocks levels 1–4 in the demo, and locks them again as on a fresh install. It needs no change.
-
-**Verification**
-
-- `npm run build:demo`: the check passes, and `dist/assets/` has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png` and level 4's picture (its full-game one until Phase 66), and only these sound effects: `bounce`, `capture`, `destroy`, `launch`, `vortex_creation`, `silence`. Levels 1–4 play from start to end with music and effects, and with no "unknown sound effect" warning in the console. Level Select shows two rows (until Phase 65).
-- `npm run build`: the full game is unchanged (all nine levels, all music, all sound effects, every picture a level uses). `npm run lint` and `npm run validate:levels` pass.
-
 #### Phase 65 — Locked levels 5–9 on the demo's Level Select
 
 - `LevelSelectionMenuScreen` gets, in the demo, the left-out levels' numbers and tiers. It draws them in their tier rows like any locked level (`LOCKED_LABEL`, disabled), so the screen looks like the full game's `LEVEL MENU (LOCKED LEVELS)` mockup. They can never unlock, and the controller's menu navigation skips them as it does other locked buttons.
@@ -118,13 +104,13 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
 
 **Docs** (as part of each phase)
 
-- `docs/tech-stack.md`: the build modes, the content plugin, the demo check. `docs/project-structure.md`: the two scripts, `assets/interstitials/demo/`.
-- `docs/game-rules.md`, "Level unlocking": the demo's levels and its locked levels 5–9.
+- `docs/project-structure.md`: `assets/interstitials/demo/` (Phase 66).
+- `docs/game-rules.md`, "Level unlocking": the demo's locked levels 5–9 (Phase 65).
 - `docs/level-file-schema.json` and AGENTS.md's "Level Files": the `demo` field (Phase 66).
 - `docs/graphical-specs.md`, "End-of-level interstitials" (Phase 66).
-- `docs/info-for-testers.md`: what the Konami Code does in the demo.
+- `docs/info-for-testers.md`, "Web demo": the locked levels (Phase 65) and level 4's picture (Phase 66).
 - `docs/design-decisions.md`: the choices above and their reasons, in the "Web demo" section.
-- `docs/implementation-status.md`: Phases 64–66.
+- `docs/implementation-status.md`: Phases 65–66.
 
 ### Phase D1 — Desktop test build for the Steam Deck
 

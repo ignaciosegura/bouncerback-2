@@ -24,6 +24,8 @@ Music tracks are **not** listed here — they are mapped per-level inside each `
 
 **Formats.** Sound effects can be MP3, WAV or FLAC, found by file name without extension (hence names must be unique across formats). The hold sounds and `launch_super` are FLAC (the hold sounds because they are lossless, so the loop has no gap, which MP3's encoder padding can't guarantee). `hold_loop.flac` is trimmed so that the whole file loops from its first to its last sample; loop points or regions stored inside a file are ignored, which is why the hold is split into a trigger and a loop.
 
+**What goes into the build.** A sound effect is bundled only if a level in the build can play it, so the web demo leaves out the ones of later levels. The rules are the `SOUND_RULES` table in `scripts/vite-game-content.js`: a new sound effect needs a rule there, or the build fails. A `_reversed` copy needs none of its own.
+
 **Time runs backwards.** In levels with `timeGoesBackwards` every effect above plays its reversed copy, found by adding `_reversed` to the name: `bounce_reversed`, `capture_reversed`, `destroy_reversed`, `launch_reversed`, `hold_trigger_reversed`, `hold_loop_reversed` (FLAC, for the same gapless loop) and `vortex_creation_reversed`. The engine adds the suffix (`GameEngine.sfxName`), so `soundManager.js` has no mode. `launch_super` has no reversed copy (that mechanic isn't used there). The reversed names aren't voice-limited. The events change meaning there: `launch_reversed` plays when the core emits an atom and when an atom disappears at the core; `capture_reversed` and `hold_loop_reversed` start together on a press on the core, which creates an atom; `hold_trigger_reversed` plays when that atom is launched. `vortex_creation_reversed` plays only at the level start (the reversed core collapse). The level end is silent, and so is the level start in every other level.
 
 **Hold loop.** Each hold ends in one of these ways, and each stops the loop with the 15 ms fadeout: release (followed by the capture sound), pause, core collapse, or the last life lost. Pausing the game pauses the loop like any other effect, until the hold is cancelled.
@@ -32,9 +34,9 @@ Music tracks are **not** listed here — they are mapped per-level inside each `
 
 ## Music Tracks (`assets/audio/tracks/`)
 
-Tracks are assigned to screens or levels. Each level's track is declared in its level file (`soundTrack` field). The menu and interstitial tracks are hardcoded in `soundManager.js` (`MENU_TRACK`, `GAME_OVER_TRACK`, `YOU_WIN_TRACK`).
+Tracks are assigned to screens or levels. Each level's track is declared in its level file (`soundTrack` field). The menu and interstitial tracks are hardcoded in `screenTracks.js` (`MENU_TRACK`, `GAME_OVER_TRACK`, `YOU_WIN_TRACK`).
 
-No track loops: each plays once to its end, then leaves silence until the next screen change. Only the MP3 files in `assets/audio/tracks/` are loaded; the FLAC masters and stems kept there are not.
+No track loops: each plays once to its end, then leaves silence until the next screen change. Only the tracks named by a level in the build or by `screenTracks.js` are bundled; anything else kept in `assets/audio/tracks/` is not.
 
 | File | Screen / Level |
 | :--- | :--- |

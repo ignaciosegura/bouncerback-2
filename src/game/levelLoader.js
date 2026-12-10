@@ -1,3 +1,4 @@
+import { interstitialUrls, levelFiles } from 'virtual:game-content'
 import schema from '../../docs/level-file-schema.json'
 import { ADDITIONAL_MECHANICS } from './additionalMechanics.js'
 import { maxScore } from './maxScore.js'
@@ -5,11 +6,6 @@ import { maxScore } from './maxScore.js'
 // Level Select buttons are sized for names this long (the longest planned: QUANTAMORPHICA)
 export const LEVEL_NAME_MAX_LENGTH = 14
 
-// The end-of-level pictures named by the `screen` of youWinInterstitial / gameOverInterstitial: file name → bundled URL
-const interstitialFiles = Object.fromEntries(
-  Object.entries(import.meta.glob('../../assets/interstitials/*.png', { eager: true, query: '?url', import: 'default' }))
-    .map(([path, url]) => [path.split('/').pop(), url])
-)
 const INTERSTITIAL_FIELDS = ['youWinInterstitial', 'gameOverInterstitial']
 
 // Missing or blank (empty, or only spaces): no picture
@@ -18,7 +14,7 @@ function interstitialName (value) {
 }
 
 function loadInterstitial (data) {
-  const screen = interstitialFiles[interstitialName(data?.screen)]
+  const screen = interstitialUrls[interstitialName(data?.screen)]
   if (!screen) return null
   return { screen, text: data.text?.length ? data.text : null }
 }
@@ -100,7 +96,7 @@ function checkRanges (level) {
     const interstitial = level[field]
     if (!interstitial) continue
     const name = interstitialName(interstitial.screen)
-    if (name && !(name in interstitialFiles)) problems.push(`level.${field}.screen: assets/interstitials/${name} doesn't exist`)
+    if (name && !(name in interstitialUrls)) problems.push(`level.${field}.screen: assets/interstitials/${name} doesn't exist`)
     if (!name && interstitial.text?.length) problems.push(`level.${field}.text needs a screen to be drawn over`)
   }
   return problems
@@ -175,13 +171,8 @@ export function spawnDelay (spawnInterval, random = Math.random) {
   return random() * spawnInterval
 }
 
-// levelN.json → loaded level N, ordered by N
-const levelFiles = import.meta.glob('../levels/level*.json', { eager: true, import: 'default' })
-
-export const levels = Object.entries(levelFiles)
-  .map(([path, data]) => [Number(path.match(/level(\d+)\.json$/)[1]), data])
-  .sort(([a], [b]) => a - b)
-  .map(([number, data]) => loadLevel(data, number))
+// The build's levels, ordered by number: all of them, or only the first ones in the web demo
+export const levels = levelFiles.map(({ number, data }) => loadLevel(data, number))
 
 // Tiers unlock one after another, so they must run from 0 with no gaps: a missing tier would keep
 // every tier after it locked forever

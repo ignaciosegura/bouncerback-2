@@ -11,7 +11,7 @@ root/
 ├── electron-builder.json           # Desktop packaging config (`npm run desktop:build:linux`, `npm run desktop:build:win`)
 ├── release/                        # Desktop builds made by electron-builder (not committed)
 ├── package.json                  
-├── scripts/                        # Node scripts run through npm (deploy-ftp.js, validate-levels.js: checks src/levels/*.json against docs/level-file-schema.json, `npm run validate:levels`; level-difficulty-table.js: writes the level difficulty table to docs/level-table.md, `npm run level:table`, see docs/level-difficulty-table.md; third-party-licenses.js: regenerates THIRD-PARTY-LICENSES.md from the installed dependencies, `npm run licenses`; sync-android-version.js: copies the version from package.json into the Android versionName in android/app/build.gradle, `npm run version:android`)
+├── scripts/                        # Node scripts run through npm (deploy-ftp.js, validate-levels.js: checks src/levels/*.json against docs/level-file-schema.json, `npm run validate:levels`; level-difficulty-table.js: writes the level difficulty table to docs/level-table.md, `npm run level:table`, see docs/level-difficulty-table.md; third-party-licenses.js: regenerates THIRD-PARTY-LICENSES.md from the installed dependencies, `npm run licenses`; sync-android-version.js: copies the version from package.json into the Android versionName in android/app/build.gradle, `npm run version:android`; vite-game-content.js: Vite plugin that puts the build's levels and only the music, sounds and pictures they use into the bundle, as `virtual:game-content`; check-demo-build.js: checks that the demo build has nothing of the full game, run by `npm run build:demo`; see "Game content and the web demo" in docs/tech-stack.md)
 └── assets/                         # Static assets
     ├── audio/                      # Sound effects & music files for Howler.js
     ├── images/                     # SVG vector assets and mobile app icon
@@ -39,6 +39,7 @@ root/
     └── react-pixi-usage-example.jsx  # Example of a React Pixi usage example
 └── src/
     ├── audio/
+    │   ├── screenTracks.js         # Names of the music tracks that belong to screens (menus, Game Over, You Win!), not to levels
     │   └── soundManager.js         # Centralized Howler.js sound controller
     ├── components/                 # React UI components (HUD, Menus, Modals)
     │   ├── Button.jsx              # Reusable button component

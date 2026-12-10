@@ -28,7 +28,7 @@ if (missing.length > 0) {
 const remoteDir = process.env.FTP_REMOTE_DIR || '/'
 
 if (!testOnly && !existsSync(DIST_DIR)) {
-  console.error('dist/ not found. Run "npm run build" first.')
+  console.error('dist/ not found. Run "npm run build:demo" first.')
   process.exit(1)
 }
 

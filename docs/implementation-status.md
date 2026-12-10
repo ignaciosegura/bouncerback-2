@@ -89,7 +89,7 @@ Legend: `[x]` done · `[ ]` pending · `[~]` won't do
 
 The demo build for the web (`vite --mode demo`), planned in `docs/implementation-plan.md`; completed phases go to `docs/archive/cycle-3.md`.
 
-- [ ] **Phase 64** — Demo build mode, levels 1–4 only (unused music, pictures and sounds left out of the build)
+- [x] **Phase 64** — Demo build mode, levels 1–4 only (`npm run build:demo`; unused music, pictures and sounds left out of the build by a Vite plugin that reads the level files, and checked after every demo build; `build:deploy` now uploads the demo) — *levels 1–4 played to the end in headless Chrome, with extra lives; not deployed yet, and the Konami Code not tried with a controller*
 - [ ] **Phase 65** — Locked levels 5–9 on the demo's Level Select
 - [ ] **Phase 66** — Demo interstitial for level 4 — *waiting for the picture and text*
 - [x] **Phase 67** — "DEMO" in the Main Menu logo (vector outlines of the game's font at 51px, under the wordmark and flush with its right edge, drawn with the logo so the CRT processes it; it doesn't blink; adds `isDemo` and `npm run dev:demo`) — *checked in headless Chrome at 1920x1080, 1280x800, 844x390 and 640x480; not checked on a real phone*

@@ -6,7 +6,11 @@ Useful tricks and information for testing the game.
 
 ## Web demo
 
-`npm run dev:demo` runs the game as the web demo; `npm run dev` runs the full game. For now the only difference is the word DEMO in the Main Menu logo.
+`npm run dev:demo` runs the game as the web demo; `npm run dev` runs the full game. The demo has the word DEMO in the Main Menu logo, and only levels 1 to 4.
+
+To test the demo exactly as it's published, run `npm run build:demo` and then `npm run preview`.
+
+The Konami Code (see "Level unlocking") works in the demo too: it unlocks levels 1 to 4, and locks them again as on a fresh install. Progress saved by the full game in the same browser also works: the demo ignores the levels it doesn't have. Beating a level in the demo, or entering the code, then saves progress without those levels.
 
 ## End-of-level interstitials
 
