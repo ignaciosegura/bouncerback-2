@@ -1,8 +1,9 @@
 import { Container, Graphics, GraphicsPath } from 'pixi.js'
+import { isDemo } from '../demo.js'
 import { lerpColor } from '../game/color.js'
 import { shakeOffset } from '../game/easing.js'
 import { clamp } from '../utils/math.js'
-import { LOGO_PIECES, LOGO_VIEWBOX } from './logoPieces.js'
+import { DEMO_PIECES, LOGO_PIECES, LOGO_VIEWBOX } from './logoPieces.js'
 
 // Blink: a random piece turns white, then fades back to the logo's color. The wait must stay
 // longer than the fade, so only one piece blinks at a time.
@@ -44,6 +45,8 @@ export default class MenuLogo extends Container {
 
     // White, so tint sets the color
     this.pieces = LOGO_PIECES.map((d) => this.addChild(pieceGraphics(d)))
+    // The demo's word, apart from the pieces: it doesn't blink. It's drawn below the logo's box
+    this.demoLetters = isDemo ? DEMO_PIECES.map((d) => this.addChild(pieceGraphics(d))) : []
     this.blinkPiece = -1
     this.blinkStart = 0
     this.nextBlink = 0
@@ -88,6 +91,7 @@ export default class MenuLogo extends Container {
     this.pieces.forEach((piece, i) => {
       piece.tint = i === this.blinkPiece ? lerpColor(this.colors.white, color, blink) : color
     })
+    for (const letter of this.demoLetters) letter.tint = color
   }
 
   outColor (elapsed) {
@@ -115,7 +119,8 @@ export default class MenuLogo extends Container {
   }
 }
 
-// One piece from its path data, with its holes. Each subpath starts with an absolute M; one inside
+// One piece from its path data, with its holes (one letter at most: a hole is only cut from the last
+// shape filled before it). Each subpath starts with an absolute M; one inside
 // an odd number of others is a hole (the counters, the inside of the O's ring), else it's filled
 // (the O's dot sits inside its ring's hole). Done here rather than with Graphics.svg(), whose hole
 // detection measures relative path commands wrongly and fills or drops the wrong subpaths.

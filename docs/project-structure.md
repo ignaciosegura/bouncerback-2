@@ -89,7 +89,7 @@ root/
     ├── menu/                       # The menu screens' PixiJS scene, behind their HTML layer; no React
     │   ├── MenuScene.js            # PixiJS application: the Lottie background animation (canvas renderer) as a texture, and the logo
     │   ├── MenuLogo.js             # The Main Menu logo: one shape per piece, blink, and the screen transitions (twin of index.css's)
-    │   ├── logoPieces.js           # The logo's vector paths, one per piece
+    │   ├── logoPieces.js           # The logo's vector paths, one per piece, and the web demo's word DEMO
     │   └── menuSettings.js         # Its tunable values (resolution cap)
     ├── game/                       # Pure game logic & PixiJS implementation
     │   ├── GameEngine.js           # Main PixiJS application orchestrator
@@ -140,6 +140,7 @@ root/
     │   └── InterstitialText.jsx    # The text over an end-of-level interstitial picture (plain HTML over the canvas)
     ├── App.jsx                     # React top-level router / screen switcher
     ├── main.jsx                    # React entry point
+    ├── demo.js                     # `isDemo`: whether this is the web demo build (`vite --mode demo`)
     ├── desktop.js                  # Desktop (Electron) builds: `isDesktop` and `quitDesktop()` through the preload bridge; no-ops elsewhere
     └── index.css                   # Global styles & mobile safe-area setup
 └── project-files/                  # non-code files for asset building (project files). Affinity, Ableton Live project files, 

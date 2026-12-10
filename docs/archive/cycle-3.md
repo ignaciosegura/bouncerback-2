@@ -724,6 +724,45 @@ A press on the core when nothing can happen (no atom to capture, hold or create)
 - `docs/graphical-specs.md`, "Visual feedback": the core press.
 - `docs/design-decisions.md`, `docs/project-structure.md`, `docs/implementation-status.md`.
 
+---
+
+### Phase 67 — "DEMO" in the Main Menu logo
+
+The demo's Main Menu logo has the word DEMO, uppercase, under the end of the wordmark (`docs/mockups/MAIN MENU (demo).png`). It's part of the logo's vector art, drawn by PixiJS with the letters, so the CRT effect processes it when OLD TV is on.
+
+It needs only `isDemo` and `dev:demo` from Phase 64. It was done before Phase 64, so it added those two.
+
+**Geometry** (measured on the mockup, at the 1920x1080 reference)
+
+- "C64 Angled" at 51px, the font's own letter spacing. Outlines generated from `c64_angled.ttf` at this size match the mockup.
+- Right edge: the O's visible edge is flush with the K's, the wordmark's right edge (x = 1719). The glyph's blank side margin goes past it.
+- Baseline at y = 356: the letters go from about y = 321 to 356, 10px below the wordmark's lowest point (the N's, 311) and 86px above PLAY.
+- In the logo's viewBox units (965.894 wide = 1518px): x from 870.823 to 965.894, y from 88.532 to 110.715.
+- The wordmark, the buttons and the gamepad indicator are where they are in the full game.
+
+**Implementation**
+
+- **Outlines, not live text.** The four letters become path data, like the wordmark's. PixiJS text would be a texture (the project is vector only), it would need the font loaded first, and it couldn't go into the SVG as a shape. The font's outlines are straight lines only, so the paths are short and exact.
+- `assets/images/game_logo_demo.svg` (new): the source art, the wordmark plus the DEMO path, with the viewBox made taller to hold it. `game_logo.svg` stays as it is for the full game. Neither is bundled: the game draws from `logoPieces.js`.
+- `src/menu/logoPieces.js`: a `DEMO_PIECES` constant with the word's path data, one string per letter, in the same viewBox units, marked `/* @__PURE__ */` (without it the bundler kept the unused array in the full build):
+
+  ```
+  M870.823,88.532L883.499,88.532L886.668,91.701L889.837,94.870L889.837,104.377L886.668,107.546L883.499,110.715L870.823,110.715z
+  M877.161,91.701L877.161,107.546L880.330,107.546L883.499,104.377L883.499,94.870L880.330,91.701z
+  M896.175,88.532L915.189,88.532L915.189,91.701L902.513,91.701L902.513,98.039L908.851,98.039L908.851,101.208L902.513,101.208L902.513,107.546L915.189,107.546L915.189,110.715L896.175,110.715z
+  M921.527,88.532L924.696,88.532L927.866,91.701L931.035,94.870L934.204,94.870L937.373,91.701L940.542,88.532L943.711,88.532L943.711,110.715L937.373,110.715L937.373,98.039L934.204,101.208L931.035,101.208L927.866,98.039L927.866,110.715L921.527,110.715z
+  M946.880,91.701L950.049,88.532L962.725,88.532L965.894,91.701L965.894,107.546L962.725,110.715L950.049,110.715L946.880,107.546z
+  M953.218,91.701L953.218,107.546L959.556,107.546L959.556,91.701z
+  ```
+
+  (D and its hole, E, M, O and its hole.) The plan had the word as a single shape, but `pieceGraphics` can't do that: it fills every outer shape first, and PixiJS cuts a hole only from the last shape filled, so the D's hole stayed filled.
+- `src/menu/MenuLogo.js`: when `isDemo` is set, draws `DEMO_PIECES`, kept apart from `this.pieces`, the list the blink picks from. They're children of the same container, so they scale, fade and shake with the wordmark; `update()` also gives them the logo's current color every frame, so they take the screen-out's tint.
+- **DEMO doesn't blink** (decided with the user). The wordmark's pieces keep blinking as in the full game.
+- **The layout doesn't change.** `LOGO_VIEWBOX` and the `.main-menu__logo` box stay the wordmark's, and DEMO is drawn below the box, in the gap above PLAY. Making the box taller would move the buttons or need new margins. The word is at the far right and the buttons are centered, so they don't overlap on any screen shape: both scale with the same unit.
+- `src/components/Logo.jsx`: the box's `aria-label` is "BOUNCERBACK DEMO" in the demo.
+
+---
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -790,3 +829,8 @@ A press on the core when nothing can happen (no atom to capture, hold or create)
 - Core press animation (Phase 63): It plays whatever the press does: capture, hold, atom creation (time-backwards level) or nothing. A press away from the core (a paddle) doesn't move the core.
 - Core press animation (Phase 63): Controller: each capture button does the same. Two presses at once: the core grows back only after the last release.
 - Core press animation (Phase 63): Pausing with the core pressed: on resume it grows back. Not during the start delay, the core collapse or the interstitials.
+- DEMO in the logo (Phase 67): `npm run dev:demo` at 1920x1080 with OLD TV off: a screenshot over the mockup matches, for the word and the buttons.
+- DEMO in the logo (Phase 67): OLD TV on: DEMO gets the scanlines, curvature and color fringes with the letters. Switching OLD TV in Settings and coming back keeps it so.
+- DEMO in the logo (Phase 67): Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.
+- DEMO in the logo (Phase 67): 1280x800, a wide phone shape and a small window: the word keeps its place relative to the K, and touches neither PLAY nor the gamepad indicator's text.
+- DEMO in the logo (Phase 67): Full build: the logo is unchanged and the bundle doesn't contain the DEMO path. `npm run lint` passes.

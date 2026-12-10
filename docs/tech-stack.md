@@ -65,6 +65,8 @@ To maintain high performance (60 FPS) and clean code organization, a **strict se
 
 Web development (Vite dev server, Phases 0–7) does not require any of the mobile toolchains above. They are only needed for mobile packaging (Phase 10).
 
+**Web demo commands:** `npm run dev:demo` runs the dev server as the web demo (Vite's `demo` mode, read through `isDemo` in `src/demo.js`). Every other command makes the full game.
+
 **Desktop commands:** `npm run desktop:start` (build the web app and run it in Electron on this machine), `npm run desktop:build:linux` (build the Linux x64 `.tar.gz` into `release/`), `npm run desktop:build:win` (build the Windows x64 `.zip` into `release/`). See "Test builds" in `docs/desktop-build.md`.
 
 **Mobile commands:** `npm run cap:sync` (build the web app and copy it into `ios/` and `android/`), `npm run cap:ios` / `npm run cap:android` (sync and open Xcode / Android Studio), `npm run cap:assets` (regenerate the native icons and splash from `assets/native/`). After changing web code, run `cap:sync` and rebuild from the IDE. The native config changes made by hand: landscape-only orientation (`Info.plist`, `AndroidManifest.xml`), the Android theme in `res/values/styles.xml` (black window, drawn into the camera cutout, black system splash) and the adaptive icon files in `res/`; keep them when regenerating.

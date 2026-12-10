@@ -1,4 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
+import { isDemo } from '../demo.js'
+
+const LABEL = isDemo ? 'BOUNCERBACK DEMO' : 'BOUNCERBACK'
 
 // The Main Menu logo's place in the layout. The logo itself is drawn by PixiJS in the menu scene
 // (src/menu/MenuLogo.js), behind the HTML layer: this empty box holds its size and position, which
@@ -30,5 +33,5 @@ export default function Logo ({ onRect, ...props }) {
     }
   }, [])
 
-  return <div ref={boxRef} role="img" aria-label="BOUNCERBACK" {...props} />
+  return <div ref={boxRef} role="img" aria-label={LABEL} {...props} />
 }

@@ -4,6 +4,10 @@ Useful tricks and information for testing the game.
 
 ---
 
+## Web demo
+
+`npm run dev:demo` runs the game as the web demo; `npm run dev` runs the full game. For now the only difference is the word DEMO in the Main Menu logo.
+
 ## End-of-level interstitials
 
 Until the real pictures exist, no level names one. To try the feature, put any PNG in `assets/interstitials/` (ideally 1920x1080) and name it in a level file, for example in `src/levels/level1.json`:

@@ -45,7 +45,7 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
-### Web demo (Phases 64–67)
+### Web demo (Phases 64–66; Phase 67, the DEMO word in the logo, is done)
 
 **Goal**
 
@@ -55,13 +55,13 @@ A demo build for the web, deployed in place of the full web version. It differs 
 2. Only levels 1–4 are playable. Level Select still shows levels 5–9, as locked buttons that never unlock.
 3. Level 4's You Win! interstitial uses a demo picture and text. Level 1's interstitial stays as it is.
 
-Assets the demo doesn't use (the music of levels 5–9, their interstitial pictures, level 4's full-game picture) are **not in the demo build**: not in `dist/`, and not uploaded.
+Assets the demo doesn't use (the music of levels 5–9, the sound effects only they play, their interstitial pictures, level 4's full-game picture) are **not in the demo build**: not in `dist/`, and not uploaded.
 
 The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4's demo picture and text are still to come from the user, so Phase 66 waits for them. The other phases don't.
 
 **Choices**
 
-- **One codebase, a Vite build mode.** `vite build --mode demo` makes the demo, and a plain `vite build` makes the full game. The code reads the mode through one exported flag, `isDemo` in a new `src/demo.js` (like `isDesktop` in `src/desktop.js`), set from `import.meta.env.MODE`. A separate branch or a copy of the project would drift.
+- **One codebase, a Vite build mode.** `vite build --mode demo` makes the demo, and a plain `vite build` makes the full game. The code reads the mode through one exported flag, `isDemo` in `src/demo.js` (added in Phase 67; like `isDesktop` in `src/desktop.js`), set from `import.meta.env.MODE`. A separate branch or a copy of the project would drift.
 - **Levels 1–4 are tiers 0 and 1**, so the demo stops cleanly at a tier boundary. Unlocking works as it does now: beating levels 2–4 unlocks nothing, because no playable tier comes after them.
 - **What goes into the bundle is decided at build time, from the level files.** Today `import.meta.glob` bundles every level, every track and every interstitial picture, whatever uses them. Not importing an asset is the only sure way to keep it out of `dist/`: code that is never reached after the `isDemo` check can still leave its asset files behind. A small Vite plugin (`scripts/vite-game-content.js`) reads `src/levels/*.json` in Node and generates one virtual module, `virtual:game-content`, with:
   - the level data: all levels in the full build, levels 1 to the demo's last level in the demo;
@@ -70,15 +70,26 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
   - in the demo, the number and tier of each level left out (no names, no other data), for the locked buttons of Phase 65.
 
   `levelLoader.js` and `soundManager.js` import from it instead of using their globs. The demo's last level is one constant in the plugin. A side effect: the full build also stops shipping interstitial pictures that no level uses (today `doctor_1.png`, `void.png`, `circles_5.png`).
-- **Sound effects used only by levels 5–9 are left out too**: the `_reversed` copies (only where time goes backwards, level 6) and `ring_collapse` / `ring_collapse_final` (only with `ringCollapse`, level 9). The plugin includes them only when a level it includes needs them (`timeGoesBackwards`, `ringCollapse`). `launch_super` stays: level 4 has the supercharged atom. *To confirm with the user: the request names music and pictures, and these are the same kind of unused asset.*
+- **Sound effects no demo level plays are left out too** (decided with the user). The plugin includes a sound only when a level in the build can play it:
+
+  | Sounds | Included when a level has | In the demo |
+  | :--- | :--- | :--- |
+  | `bounce`, `destroy`, `launch`, `vortex_creation`, `silence` (unlocks audio) | always | yes |
+  | `capture` | `atom capture` | yes |
+  | `hold_trigger`, `hold_loop` | `charged atom hold` | no |
+  | `launch_super` | `supercharged atom` | no |
+  | the `_reversed` copies | `timeGoesBackwards` | no |
+  | `ring_collapse`, `ring_collapse_final` | `ringCollapse` | no |
+
+  The rules are one table in the plugin, read from the level files, so a level that gains a mechanic brings its sounds with it. A sound file with no rule makes the build fail, so a new sound can't be left out (or shipped) by accident.
 - **Commands.** `npm run build:demo` and `npm run dev:demo` (`--mode demo`). `build:deploy` builds the demo before uploading it, so the web site becomes the demo. `build` / `cap:sync` / `desktop:*` / `build:desktop:*` stay full. `build:all` keeps working as it is, since it deploys through `build:deploy`.
-- **A check after every demo build**: `scripts/check-demo-build.js`, run by `build:demo`, fails when `dist/` has any track or picture that isn't on the plugin's list for the demo. Without it, a stray glob added later would bring the files back without anyone noticing.
+- **A check after every demo build**: `scripts/check-demo-build.js`, run by `build:demo`, fails when `dist/` has any track, sound effect or picture that isn't on the plugin's list for the demo. Without it, a stray glob added later would bring the files back without anyone noticing.
 
 ---
 
 #### Phase 64 — Demo build mode, levels 1–4 only
 
-- `src/demo.js` with `isDemo`.
+- `src/demo.js` (`isDemo`) and `npm run dev:demo` already exist, from Phase 67.
 - `scripts/vite-game-content.js` (the plugin above), registered in `vite.config.js`. In `npm run dev` / `dev:demo` it watches `src/levels/` and reloads the module when a level file changes, as the glob does now.
 - `levelLoader.js`: levels and interstitial URLs come from `virtual:game-content`. `highestTier` and the tier gap check then use only the levels in the build, so `getLevelProgress` holds the saved tier at 1 in the demo. Progress saved by the full web version (same site) loads without errors.
 - `soundManager.js`: tracks and sound effects from `virtual:game-content`.
@@ -87,8 +98,8 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
 
 **Verification**
 
-- `npm run build:demo`: the check passes, and `dist/assets/` has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png` and level 4's picture (its full-game one until Phase 66), and no `_reversed` or `ring_collapse` sounds. Levels 1–4 play from start to end with music. Level Select shows two rows (until Phase 65).
-- `npm run build`: the full game is unchanged (all nine levels, all music, every picture a level uses). `npm run lint` and `npm run validate:levels` pass.
+- `npm run build:demo`: the check passes, and `dist/assets/` has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png` and level 4's picture (its full-game one until Phase 66), and only these sound effects: `bounce`, `capture`, `destroy`, `launch`, `vortex_creation`, `silence`. Levels 1–4 play from start to end with music and effects, and with no "unknown sound effect" warning in the console. Level Select shows two rows (until Phase 65).
+- `npm run build`: the full game is unchanged (all nine levels, all music, all sound effects, every picture a level uses). `npm run lint` and `npm run validate:levels` pass.
 
 #### Phase 65 — Locked levels 5–9 on the demo's Level Select
 
@@ -105,58 +116,15 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
 
 **Verification**: demo: beating level 4 shows the demo picture and text, and level 1 still shows `circles_1.png`. Full build: level 4 shows `circles_2.png`, and the demo picture isn't in `dist/`. `validate:levels` passes and fails on a demo picture that doesn't exist.
 
-#### Phase 67 — "DEMO" in the Main Menu logo
-
-The demo's Main Menu logo has the word DEMO, uppercase, under the end of the wordmark (`docs/mockups/MAIN MENU (demo).png`). It's part of the logo's vector art, drawn by PixiJS with the letters, so the CRT effect processes it when OLD TV is on.
-
-It needs only `isDemo` and `dev:demo` from Phase 64. If this phase is done first, it adds those two and Phase 64 builds on them.
-
-**Geometry** (measured on the mockup, at the 1920x1080 reference)
-
-- "C64 Angled" at 51px, the font's own letter spacing. Outlines generated from `c64_angled.ttf` at this size match the mockup.
-- Right edge: the O's visible edge is flush with the K's, the wordmark's right edge (x = 1719). The glyph's blank side margin goes past it.
-- Baseline at y = 356: the letters go from about y = 321 to 356, 10px below the wordmark's lowest point (the N's, 311) and 86px above PLAY.
-- In the logo's viewBox units (965.894 wide = 1518px): x from 870.823 to 965.894, y from 88.532 to 110.715.
-- The wordmark, the buttons and the gamepad indicator are where they are in the full game.
-
-**Implementation**
-
-- **Outlines, not live text.** The four letters become path data, like the wordmark's. PixiJS text would be a texture (the project is vector only), it would need the font loaded first, and it couldn't go into the SVG as a shape. The font's outlines are straight lines only, so the paths are short and exact.
-- `assets/images/game_logo_demo.svg` (new): the source art, the wordmark plus the DEMO path, with the viewBox made taller to hold it. `game_logo.svg` stays as it is for the full game. Neither is bundled: the game draws from `logoPieces.js`.
-- `src/menu/logoPieces.js`: a `DEMO_PIECE` constant with the word's path data, in the same viewBox units:
-
-  ```
-  M870.823,88.532L883.499,88.532L886.668,91.701L889.837,94.870L889.837,104.377L886.668,107.546L883.499,110.715L870.823,110.715z
-  M877.161,91.701L877.161,107.546L880.330,107.546L883.499,104.377L883.499,94.870L880.330,91.701z
-  M896.175,88.532L915.189,88.532L915.189,91.701L902.513,91.701L902.513,98.039L908.851,98.039L908.851,101.208L902.513,101.208L902.513,107.546L915.189,107.546L915.189,110.715L896.175,110.715z
-  M921.527,88.532L924.696,88.532L927.866,91.701L931.035,94.870L934.204,94.870L937.373,91.701L940.542,88.532L943.711,88.532L943.711,110.715L937.373,110.715L937.373,98.039L934.204,101.208L931.035,101.208L927.866,98.039L927.866,110.715L921.527,110.715z
-  M946.880,91.701L950.049,88.532L962.725,88.532L965.894,91.701L965.894,107.546L962.725,110.715L950.049,110.715L946.880,107.546z
-  M953.218,91.701L953.218,107.546L959.556,107.546L959.556,91.701z
-  ```
-
-  (D and its hole, E, M, O and its hole. `pieceGraphics` already cuts holes this way.)
-- `src/menu/MenuLogo.js`: when `isDemo` is set, draws `DEMO_PIECE` as one more shape, kept apart from `this.pieces`, the list the blink picks from. It's a child of the same container, so it scales, fades and shakes with the letters; `update()` also gives it the logo's current color every frame, so it takes the screen-out's tint.
-- **DEMO doesn't blink** (decided with the user). The wordmark's pieces keep blinking as in the full game.
-- **The layout doesn't change.** `LOGO_VIEWBOX` and the `.main-menu__logo` box stay the wordmark's, and DEMO is drawn below the box, in the gap above PLAY. Making the box taller would move the buttons or need new margins. The word is at the far right and the buttons are centered, so they don't overlap on any screen shape: both scale with the same unit.
-- `src/components/Logo.jsx`: the box's `aria-label` is "BOUNCERBACK DEMO" in the demo.
-
-**Verification**
-
-- `npm run dev:demo` at 1920x1080 with OLD TV off: a screenshot over the mockup matches, for the word and the buttons.
-- OLD TV on: DEMO gets the scanlines, curvature and color fringes with the letters. Switching OLD TV in Settings and coming back keeps it so.
-- Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.
-- 1280x800, a wide phone shape and a small window: the word keeps its place relative to the K, and touches neither PLAY nor the gamepad indicator's text.
-- Full build: the logo is unchanged and the bundle doesn't contain the DEMO path. `npm run lint` passes.
-
 **Docs** (as part of each phase)
 
-- `docs/tech-stack.md`: the build modes, the content plugin, the demo check. `docs/project-structure.md`: `src/demo.js`, the two scripts, `assets/interstitials/demo/`, `assets/images/game_logo_demo.svg`.
+- `docs/tech-stack.md`: the build modes, the content plugin, the demo check. `docs/project-structure.md`: the two scripts, `assets/interstitials/demo/`.
 - `docs/game-rules.md`, "Level unlocking": the demo's levels and its locked levels 5–9.
 - `docs/level-file-schema.json` and AGENTS.md's "Level Files": the `demo` field (Phase 66).
-- `docs/graphical-specs.md`, "Game logo" (Phase 67: the word, its 51px size as part of the logo art rather than a UI text size, its place, and that it doesn't blink) and "End-of-level interstitials" (Phase 66).
-- `docs/info-for-testers.md`: how to run the demo (`dev:demo`) and what the Konami Code does there.
-- `docs/design-decisions.md`: a "Web demo" section with the choices above and their reasons.
-- `docs/implementation-status.md`: Phases 64–67.
+- `docs/graphical-specs.md`, "End-of-level interstitials" (Phase 66).
+- `docs/info-for-testers.md`: what the Konami Code does in the demo.
+- `docs/design-decisions.md`: the choices above and their reasons, in the "Web demo" section.
+- `docs/implementation-status.md`: Phases 64–66.
 
 ### Phase D1 — Desktop test build for the Steam Deck
 
