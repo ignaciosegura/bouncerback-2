@@ -371,9 +371,10 @@ button {
   pointer-events: none;
 }
 
-/* A button is 1em of text plus 0.5em of padding on each side, plus its borders. Web builds have
-   four buttons (PLAY, SETTINGS, HOW TO, CREDITS), 64px apart, 132px below the logo; the desktop
-   builds a fifth (EXIT GAME), 32px apart and 96px below the logo (MAIN MENU - desktop mockup). The
+/* A button is 1em of text plus 0.5em of padding on each side, plus its borders. There are four
+   buttons (PLAY, SETTINGS, HOW TO, CREDITS), 64px apart, 132px below the logo; the desktop builds
+   (EXIT GAME) and the web demo (FULL GAME) have a fifth, and then they're 32px apart. On desktop they
+   also start closer to the logo, 96px below it (MAIN MENU - desktop and MAIN MENU (demo) mockups). The
    menu's bottom margin keeps the logo's top at 182px: 716 is the screen's height (1080) minus twice
    182, and the group is the logo (1518 wide, 965.894 / 82.105 in proportion), its gap and the menu */
 .main-menu-screen {
@@ -383,10 +384,14 @@ button {
   --button-count: 4;
 }
 
-.main-menu-screen--desktop {
-  --logo-gap: calc(96 * var(--u));
+.main-menu-screen--desktop,
+.main-menu-screen--demo {
   --button-gap: calc(32 * var(--u));
   --button-count: 5;
+}
+
+.main-menu-screen--desktop {
+  --logo-gap: calc(96 * var(--u));
 }
 
 .main-menu-screen .menu {
@@ -406,8 +411,8 @@ button {
 
 /* Gamepad indicator (MAIN MENU mockups): the drawing's left edge 350px right of the screen's center
    (the menu is centered on it), spanning from the SETTINGS top to the HOW TO bottom: two buttons and
-   the 64px gap. On desktop it keeps that size and place (MAIN MENU - desktop mockup), so neither
-   follows the desktop gaps: its top is the web build's, measured from the menu's top. Placed with
+   the 64px gap. With five buttons it keeps that size and place (see their mockups), so
+   neither follows their gaps: its top is the four-button menu's, measured from the menu's top. Placed with
    left / top, not a transform: it shakes with the menu in the screen-out */
 .gamepad-indicator {
   position: absolute;

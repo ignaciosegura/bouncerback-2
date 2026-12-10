@@ -45,12 +45,6 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
-### FULL GAME button on the demo's Main Menu *(to be planned)*
-
-The demo's Main Menu will also need a button to the full game's page at itch.io, like the one on You Win! after level 4 (Phase 69). Not planned yet: decide its place, its label and its mockup with the user first. The address is `FULL_GAME_URL` in `src/demo.js`, and `openLink()` (`src/utils/openLink.js`) opens it.
-
----
-
 ### Phase D1 — Desktop test build for the Steam Deck
 
 **Goal**

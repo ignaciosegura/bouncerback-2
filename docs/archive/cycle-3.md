@@ -823,6 +823,16 @@ A player who beats the demo's last level can open the full game's page at itch.i
 
 ---
 
+### Phase 70 — FULL GAME button on the demo's Main Menu
+
+The player can open the full game's itch.io page from the demo's Main Menu at any time, not only after beating level 4 (Phase 69).
+
+- **Layout:** the last button, under CREDITS (`docs/mockups/MAIN MENU (demo).png`). The buttons are 32px apart, like the desktop's five, but PLAY stays 132px below the logo: the logo, DEMO, PLAY and the gamepad indicator don't move. (The first version used the desktop's layout whole, with PLAY 96px below the logo, until the user's mockup.) It opens a new tab, and it doesn't blink. The web demo and the desktop builds each add one button, and no build is both, so there are never six.
+- `src/screens/MainMenuScreen.jsx`: the button, with `isDemo`, `FULL_GAME_URL` and `openLink()`. `layoutClass()` picks the layout.
+- `src/index.css`: `.main-menu-screen--demo` shares the desktop's button gap and count, not its logo gap.
+
+---
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -908,3 +918,6 @@ A player who beats the demo's last level can open the full game's page at itch.i
 - FULL GAME button (Phase 69): demo: after level 4, You Win! shows FULL GAME, TRY AGAIN and MAIN MENU; FULL GAME opens the itch.io page in a new tab, and the game stays on You Win!. After levels 1–3, and on Game Over, only the two usual buttons. Nothing is cut off at 1280x720, 844x390 and 640x480.
 - FULL GAME button (Phase 69): Controller: FULL GAME is selected on arrival. Check with a real one, in Chrome, Firefox and Safari, that the new tab opens: browsers may block a tab that doesn't come from a click, a tap or a key. The Credits screen's buttons work the same way.
 - FULL GAME button (Phase 69): Full build: You Win! doesn't change, after level 9 included, and the itch.io address isn't in the build.
+- FULL GAME on the Main Menu (Phase 70): demo: the five buttons match the MAIN MENU (demo) mockup, and the logo, DEMO, PLAY and the gamepad indicator are where they are in the full web game. Nothing is cut off or overlaps at 1920x1080, 1280x800, 844x390 and 640x480.
+- FULL GAME on the Main Menu (Phase 70): it opens the itch.io page in a new tab, and the game stays on the Main Menu. The controller starts on PLAY and reaches it going down from CREDITS. The screen-in and screen-out include it.
+- FULL GAME on the Main Menu (Phase 70): the full web build keeps its four buttons, and the desktop build its five with EXIT GAME last. The itch.io address isn't in the full build.

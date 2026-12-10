@@ -12,6 +12,7 @@ Every change from one screen to another plays the screen transition (see "Screen
   - Settings Button
   - How To Button
   - Credits Button
+  - Full Game Button *(web demo only)*: opens the full game's itch.io page in a new tab
   - Exit Game Button *(desktop builds only; see the MAIN MENU - desktop mockup)*: the screen-out plays and the music fades out, then the game quits. No confirmation.
 - **Level Selection Screen**
   - One button per level, labeled with the level file's `name` (LEARN, FEMTOCOSMOS, CHRONOSAEDR0N, MEKANOMANCER, PROTOGLYPH, ANTICOHERENCE, QUANTAMORPHICA, SOLITONIQ, NEUTRONIKA), arranged in one row per tier (see "Level unlocking" in `game-rules.md` and the LEVEL MENU mockup).
