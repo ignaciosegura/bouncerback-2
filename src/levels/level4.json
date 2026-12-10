@@ -31,5 +31,18 @@
       "Every atom has the power",
       "to create or destroy everything."
     ]
+  },
+  "demo": {
+    "youWinInterstitial": {
+      "screen": "bouncerback_grid.png",
+      "text": [
+        "Thanks for playing the demo of BOUNCERBACK.",
+        "You can find the full game",
+        "with very challenging levels,",
+        "new tricks and more music at itch.io.",
+        "",
+        "https://manfromspacemusic.itch.io/bouncerback"
+      ]
+    }
   }
 }

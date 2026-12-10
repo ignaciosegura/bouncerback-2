@@ -752,6 +752,20 @@ The demo's Level Select shows the levels it doesn't have as locked buttons, in t
 
 ---
 
+### Phase 66 — Web demo: level 4's interstitial
+
+Beating level 4, the demo's last level, shows a picture and text of the demo's own, which send the player to the full game at itch.io. The full game keeps its own picture and text.
+
+**Implementation**
+
+- `docs/level-file-schema.json`: an optional `demo` object, holding what replaces the level's own properties in the demo. For now only `youWinInterstitial`, with the same shape as the level's own. Only `level4.json` has it.
+- `scripts/vite-game-content.js`: in the demo, `demo` replaces the level's own properties; in the full game it's removed. So neither build has the other's picture or text, and `levelLoader.js`, the engine and `InterstitialText` didn't change. (The plan had the loader choose, which would have left both texts in both builds.)
+- `assets/interstitials/bouncerback_grid.png`: the picture, next to the others. The plan had a `demo/` subfolder, but it isn't needed: only the pictures a build uses go into it.
+- `scripts/validate-levels.js`: checks the `demo` picture too.
+- The text's web address is plain text, not a link: taps pass through the interstitial's text, and continue to the You Win! screen.
+
+---
+
 ### Phase 67 — "DEMO" in the Main Menu logo
 
 The demo's Main Menu logo has the word DEMO, uppercase, under the end of the wordmark (`docs/mockups/MAIN MENU (demo).png`). It's part of the logo's vector art, drawn by PixiJS with the letters, so the CRT effect processes it when OLD TV is on.
@@ -855,13 +869,16 @@ It needs only `isDemo` and `dev:demo` from Phase 64. It was done before Phase 64
 - Core press animation (Phase 63): It plays whatever the press does: capture, hold, atom creation (time-backwards level) or nothing. A press away from the core (a paddle) doesn't move the core.
 - Core press animation (Phase 63): Controller: each capture button does the same. Two presses at once: the core grows back only after the last release.
 - Core press animation (Phase 63): Pausing with the core pressed: on resume it grows back. Not during the start delay, the core collapse or the interstitials.
-- Demo build (Phase 64): `npm run build:demo`: the check passes, and the build has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png`, level 4's picture (its full-game one until Phase 66), and the sound effects `bounce`, `capture`, `destroy`, `launch`, `vortex_creation` and `silence` (inside the script: it's under 4 kB).
+- Demo build (Phase 64): `npm run build:demo`: the check passes, and the build has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png`, level 4's picture (the demo's own, since Phase 66), and the sound effects `bounce`, `capture`, `destroy`, `launch`, `vortex_creation` and `silence` (inside the script: it's under 4 kB).
 - Demo build (Phase 64): Levels 1–4 play from start to end with music and effects, and with no "unknown sound effect" warning in the console. Level Select shows two rows (until Phase 65), also with the full game's progress saved in the browser.
 - Demo build (Phase 64): `node scripts/check-demo-build.js` fails on a full build, and lists the files that shouldn't be there.
 - Demo build (Phase 64): `npm run build`: all nine levels, all music, all sound effects, every picture a level uses. `npm run lint` and `npm run validate:levels` pass.
 - Demo's locked levels (Phase 65): demo Level Select with nothing beaten, with levels 1–4 beaten, with the full game's progress saved, and after the Konami Code (once and twice): rows of 1, 3, 2, 2 and 1 buttons, with 5–9 always locked.
 - Demo's locked levels (Phase 65): Clicking or tapping a locked level does nothing, and the controller goes from the last playable row to `<<< BACK`.
 - Demo's locked levels (Phase 65): No name of levels 5–9 is in the demo's scripts. In the full build, Level Select doesn't change, and the Konami Code unlocks all nine levels.
+- Demo's interstitial (Phase 66): demo: beating level 4 shows `bouncerback_grid.png` and the demo's text, inside the picture's width, at a desktop and a phone size; a tap continues to You Win!. Level 1 still shows `circles_1.png`.
+- Demo's interstitial (Phase 66): Full build: level 4 shows `circles_2.png` with its own text, and neither the demo's picture nor its text is in the build. The demo build has neither of the full game's.
+- Demo's interstitial (Phase 66): `npm run validate:levels` passes, and fails on a `demo` picture that doesn't exist.
 - DEMO in the logo (Phase 67): `npm run dev:demo` at 1920x1080 with OLD TV off: a screenshot over the mockup matches, for the word and the buttons.
 - DEMO in the logo (Phase 67): OLD TV on: DEMO gets the scanlines, curvature and color fringes with the letters. Switching OLD TV in Settings and coming back keeps it so.
 - DEMO in the logo (Phase 67): Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.

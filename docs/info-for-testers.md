@@ -6,7 +6,7 @@ Useful tricks and information for testing the game.
 
 ## Web demo
 
-`npm run dev:demo` runs the game as the web demo; `npm run dev` runs the full game. The demo has the word DEMO in the Main Menu logo, and only levels 1 to 4: Level Select shows levels 5 to 9 locked, and nothing unlocks them.
+`npm run dev:demo` runs the game as the web demo; `npm run dev` runs the full game. The demo has the word DEMO in the Main Menu logo, and only levels 1 to 4: Level Select shows levels 5 to 9 locked, and nothing unlocks them. Beating level 4 shows the demo's own picture and text.
 
 To test the demo exactly as it's published, run `npm run build:demo` and then `npm run preview`.
 

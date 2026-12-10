@@ -35,12 +35,15 @@ for (const file of files) {
   })
   // The schema can't tell whether a named picture exists: missing or blank names none
   if (errors.length === 0) {
-    for (const field of INTERSTITIAL_FIELDS) {
-      const interstitial = level[field]
-      if (!interstitial) continue
-      const picture = interstitial.screen.trim()
-      if (picture && !existsSync(join(interstitialsDir, picture))) errors.push(`.${field}.screen assets/interstitials/${picture} doesn't exist`)
-      if (!picture && interstitial.text?.length) errors.push(`.${field}.text needs a screen to be drawn over`)
+    // The level's own pictures and the ones that replace them in the web demo
+    for (const [path, fields] of [['', level], ['.demo', level.demo ?? {}]]) {
+      for (const field of INTERSTITIAL_FIELDS) {
+        const interstitial = fields[field]
+        if (!interstitial) continue
+        const picture = interstitial.screen.trim()
+        if (picture && !existsSync(join(interstitialsDir, picture))) errors.push(`${path}.${field}.screen assets/interstitials/${picture} doesn't exist`)
+        if (!picture && interstitial.text?.length) errors.push(`${path}.${field}.text needs a screen to be drawn over`)
+      }
     }
   }
   if (errors.length === 0) {

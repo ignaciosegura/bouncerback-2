@@ -53,6 +53,11 @@ function soundRule (name) {
   return reversed ? isReversedLevel : rule
 }
 
+// A level's data as the build uses it: in the demo, what its `demo` field has replaces the level's own
+function buildLevelData ({ demo: replacements, ...data }, demo) {
+  return demo ? { ...data, ...replacements } : data
+}
+
 function readLevels () {
   return readdirSync(join(ROOT, LEVELS_DIR))
     .filter((file) => LEVEL_FILE.test(file))
@@ -73,9 +78,11 @@ function readLevels () {
  */
 export function gameContent ({ demo }) {
   const allLevels = readLevels()
-  const levels = demo ? allLevels.filter(({ number }) => number <= DEMO_LAST_LEVEL) : allLevels
+  const levels = allLevels
+    .filter(({ number }) => !demo || number <= DEMO_LAST_LEVEL)
+    .map(({ number, data }) => ({ number, data: buildLevelData(data, demo) }))
   const lockedLevels = allLevels
-    .filter((level) => !levels.includes(level))
+    .filter(({ number }) => demo && number > DEMO_LAST_LEVEL)
     .map(({ number, data }) => ({ number, tier: data.tier }))
 
   const trackNames = new Set([MENU_TRACK, GAME_OVER_TRACK, YOU_WIN_TRACK])

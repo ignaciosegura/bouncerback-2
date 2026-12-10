@@ -15,7 +15,7 @@ root/
 └── assets/                         # Static assets
     ├── audio/                      # Sound effects & music files for Howler.js
     ├── images/                     # SVG vector assets and mobile app icon
-    ├── interstitials/              # End-of-level PNG pictures, named by the level files' youWinInterstitial / gameOverInterstitial
+    ├── interstitials/              # End-of-level PNG pictures, named by the level files' youWinInterstitial / gameOverInterstitial (the web demo's too, in their `demo` object)
     ├── motion/                     # Lottie animations (menu background)
     ├── native/                     # Sources for the native icons and splash (`npm run cap:assets` generates them into android/ and ios/)
     └── fonts/                      # Font files for the game (TTF and OTF formats).
