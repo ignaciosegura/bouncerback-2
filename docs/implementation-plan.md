@@ -51,13 +51,13 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 A demo build for the web, deployed in place of the full web version. It differs from the full game in three things only, and everything else is unchanged:
 
-1. The Main Menu logo has the word "demo" below "BOUNCERBACK", aligned to its right.
+1. The Main Menu logo has the word "DEMO" below "BOUNCERBACK", aligned to its right end (`docs/mockups/MAIN MENU (demo).png`).
 2. Only levels 1–4 are playable. Level Select still shows levels 5–9, as locked buttons that never unlock.
 3. Level 4's You Win! interstitial uses a demo picture and text. Level 1's interstitial stays as it is.
 
 Assets the demo doesn't use (the music of levels 5–9, their interstitial pictures, level 4's full-game picture) are **not in the demo build**: not in `dist/`, and not uploaded.
 
-The mobile (Capacitor) and desktop (Electron) builds stay the full game. The pictures, the texts and the logo mockup are still to come from the user, so Phases 66 and 67 wait for them. Phases 64 and 65 don't.
+The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4's demo picture and text are still to come from the user, so Phase 66 waits for them. The other phases don't.
 
 **Choices**
 
@@ -105,20 +105,55 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. The pic
 
 **Verification**: demo: beating level 4 shows the demo picture and text, and level 1 still shows `circles_1.png`. Full build: level 4 shows `circles_2.png`, and the demo picture isn't in `dist/`. `validate:levels` passes and fails on a demo picture that doesn't exist.
 
-#### Phase 67 — "demo" in the Main Menu logo *(waits for the mockup)*
+#### Phase 67 — "DEMO" in the Main Menu logo
 
-- The word goes into the logo as vector shapes, drawn by `MenuLogo` in PixiJS like the letters (no bitmap, no HTML text), from path data added to `logoPieces.js` from the supplied art. Only when `isDemo` is set.
-- Where the logo's box ends (React sends it on resize and screen changes) and the gap to PLAY follow the demo mockup (to be added as `docs/mockups/MAIN MENU - demo.png`).
-- *To settle with the mockup:* whether "demo" blinks and plays the logo's screen transitions like the letters, or appears with the logo as one unit. The default is to treat it as one more piece.
+The demo's Main Menu logo has the word DEMO, uppercase, under the end of the wordmark (`docs/mockups/MAIN MENU (demo).png`). It's part of the logo's vector art, drawn by PixiJS with the letters, so the CRT effect processes it when OLD TV is on.
 
-**Verification**: demo Main Menu at 16:9, 16:10 and a phone's shape, OLD TV on and off, with screen-in and screen-out: the word sits where the mockup puts it, and the menu buttons don't move. Full build: the logo is unchanged.
+It needs only `isDemo` and `dev:demo` from Phase 64. If this phase is done first, it adds those two and Phase 64 builds on them.
+
+**Geometry** (measured on the mockup, at the 1920x1080 reference)
+
+- "C64 Angled" at 51px, the font's own letter spacing. Outlines generated from `c64_angled.ttf` at this size match the mockup.
+- Right edge: the O's visible edge is flush with the K's, the wordmark's right edge (x = 1719). The glyph's blank side margin goes past it.
+- Baseline at y = 356: the letters go from about y = 321 to 356, 10px below the wordmark's lowest point (the N's, 311) and 86px above PLAY.
+- In the logo's viewBox units (965.894 wide = 1518px): x from 870.823 to 965.894, y from 88.532 to 110.715.
+- The wordmark, the buttons and the gamepad indicator are where they are in the full game.
+
+**Implementation**
+
+- **Outlines, not live text.** The four letters become path data, like the wordmark's. PixiJS text would be a texture (the project is vector only), it would need the font loaded first, and it couldn't go into the SVG as a shape. The font's outlines are straight lines only, so the paths are short and exact.
+- `assets/images/game_logo_demo.svg` (new): the source art, the wordmark plus the DEMO path, with the viewBox made taller to hold it. `game_logo.svg` stays as it is for the full game. Neither is bundled: the game draws from `logoPieces.js`.
+- `src/menu/logoPieces.js`: a `DEMO_PIECE` constant with the word's path data, in the same viewBox units:
+
+  ```
+  M870.823,88.532L883.499,88.532L886.668,91.701L889.837,94.870L889.837,104.377L886.668,107.546L883.499,110.715L870.823,110.715z
+  M877.161,91.701L877.161,107.546L880.330,107.546L883.499,104.377L883.499,94.870L880.330,91.701z
+  M896.175,88.532L915.189,88.532L915.189,91.701L902.513,91.701L902.513,98.039L908.851,98.039L908.851,101.208L902.513,101.208L902.513,107.546L915.189,107.546L915.189,110.715L896.175,110.715z
+  M921.527,88.532L924.696,88.532L927.866,91.701L931.035,94.870L934.204,94.870L937.373,91.701L940.542,88.532L943.711,88.532L943.711,110.715L937.373,110.715L937.373,98.039L934.204,101.208L931.035,101.208L927.866,98.039L927.866,110.715L921.527,110.715z
+  M946.880,91.701L950.049,88.532L962.725,88.532L965.894,91.701L965.894,107.546L962.725,110.715L950.049,110.715L946.880,107.546z
+  M953.218,91.701L953.218,107.546L959.556,107.546L959.556,91.701z
+  ```
+
+  (D and its hole, E, M, O and its hole. `pieceGraphics` already cuts holes this way.)
+- `src/menu/MenuLogo.js`: when `isDemo` is set, draws `DEMO_PIECE` as one more shape, kept apart from `this.pieces`, the list the blink picks from. It's a child of the same container, so it scales, fades and shakes with the letters; `update()` also gives it the logo's current color every frame, so it takes the screen-out's tint.
+- **DEMO doesn't blink** (decided with the user). The wordmark's pieces keep blinking as in the full game.
+- **The layout doesn't change.** `LOGO_VIEWBOX` and the `.main-menu__logo` box stay the wordmark's, and DEMO is drawn below the box, in the gap above PLAY. Making the box taller would move the buttons or need new margins. The word is at the far right and the buttons are centered, so they don't overlap on any screen shape: both scale with the same unit.
+- `src/components/Logo.jsx`: the box's `aria-label` is "BOUNCERBACK DEMO" in the demo.
+
+**Verification**
+
+- `npm run dev:demo` at 1920x1080 with OLD TV off: a screenshot over the mockup matches, for the word and the buttons.
+- OLD TV on: DEMO gets the scanlines, curvature and color fringes with the letters. Switching OLD TV in Settings and coming back keeps it so.
+- Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.
+- 1280x800, a wide phone shape and a small window: the word keeps its place relative to the K, and touches neither PLAY nor the gamepad indicator's text.
+- Full build: the logo is unchanged and the bundle doesn't contain the DEMO path. `npm run lint` passes.
 
 **Docs** (as part of each phase)
 
-- `docs/tech-stack.md`: the build modes, the content plugin, the demo check. `docs/project-structure.md`: `src/demo.js`, the two scripts, `assets/interstitials/demo/`.
+- `docs/tech-stack.md`: the build modes, the content plugin, the demo check. `docs/project-structure.md`: `src/demo.js`, the two scripts, `assets/interstitials/demo/`, `assets/images/game_logo_demo.svg`.
 - `docs/game-rules.md`, "Level unlocking": the demo's levels and its locked levels 5–9.
 - `docs/level-file-schema.json` and AGENTS.md's "Level Files": the `demo` field (Phase 66).
-- `docs/graphical-specs.md`, "Game logo" (Phase 67) and "End-of-level interstitials" (Phase 66).
+- `docs/graphical-specs.md`, "Game logo" (Phase 67: the word, its 51px size as part of the logo art rather than a UI text size, its place, and that it doesn't blink) and "End-of-level interstitials" (Phase 66).
 - `docs/info-for-testers.md`: how to run the demo (`dev:demo`) and what the Konami Code does there.
 - `docs/design-decisions.md`: a "Web demo" section with the choices above and their reasons.
 - `docs/implementation-status.md`: Phases 64–67.
