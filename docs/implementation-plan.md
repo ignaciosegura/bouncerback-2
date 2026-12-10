@@ -118,3 +118,84 @@ Out of scope: Steamworks, the overlay, Proton, Steam depots, Windows and macOS b
 - On the Mac: `npm run desktop:start` opens the game fullscreen, with no white flash, no menu bar and no console errors; it plays as in the browser (music from the Intro button, menus, a level with the controller and the mouse, OLD TV on and off). The credit links open in the default browser and no second window appears. F11 leaves and re-enters fullscreen. Settings and progress survive a restart. `launch-info.txt` is written. The web build (`npm run build`, `npm run dev`) and the mobile builds (`npm run cap:sync`) are unchanged.
 - `npm run desktop:build:linux` produces a `.tar.gz` in `release/` containing an executable `bouncerback`, with no `node_modules` from the project inside the app archive.
 - On the Deck: the steps in "Running it on the Deck" work in both modes, and every item in "Feedback to collect" has an answer written into `docs/desktop-build.md`.
+
+---
+
+### Phase 71 — FULLSCREEN button in Settings and the Pause overlay (web, shared UI)
+
+**Goal**
+
+A `FULLSCREEN ON` / `FULLSCREEN OFF` button, below OLD TV, on the Settings screen and the Pause overlay, as in the SETTINGS MENU (desktop and web) and GAMEPLAY PAUSE MENU (desktop and web) mockups. This phase builds the button and makes it work in the browser (the web build and the demo); Phase D6 plugs the desktop build into it. The mobile builds don't show it (their mockups have no such button, and the apps are always fullscreen).
+
+**Choices**
+
+- **The label shows the current state**, like OLD TV (`ON` = the game is fullscreen now); pressing toggles it.
+- **Not saved on the web.** Browsers only allow fullscreen after a user gesture, so it can't be restored at launch. The label follows the real state through the `fullscreenchange` event, so leaving with the browser's own Esc or F11 updates it at once.
+- **The button is hidden where there is nothing to toggle:** native apps (`isNative`) and browsers without the Fullscreen API (`document.fullscreenEnabled` false, e.g. iPhone Safari). Where the API exists only with the `webkit` prefix (older Safari, iPad), use it. The hidden button changes the menu's layout (4 buttons instead of 5), so the menu takes its position from its own height.
+- **Fullscreen target: `document.documentElement`**, so the HTML layer (menus, HUD, Pause overlay) and the canvas go fullscreen together.
+- **A controller press doesn't count as a user gesture** for browsers (same reason as the Intro's audio unlock, see `docs/game-controller.md`). Activating FULLSCREEN with the controller can therefore fail on the web: the request's promise is rejected, the state doesn't change and the label stays `OFF` (no error shown). Accepted, and written in `docs/game-controller.md`. Entering with mouse, touch or keyboard works; leaving always works.
+- **Escape on the web** stays the browser's (leaves fullscreen) and the game still ignores it, as `docs/navigation.md` says. No change.
+- **Pause:** a browser can send `blur` when fullscreen starts or ends. Check that it doesn't pause a running level or double-pause; the button is only reachable from the Pause overlay in gameplay, so the game is already paused there.
+
+**Implementation**
+
+- `src/fullscreen.js` (new, plain module like `src/desktop.js`): `canToggleFullscreen()`, `isFullscreen()`, `toggleFullscreen()` (request or exit, errors swallowed) and `onFullscreenChange(handler)` (returns the cleanup; listens to `fullscreenchange` and `webkitfullscreenchange`). The desktop branch is added in D6, so `App` only knows this module.
+- `src/App.jsx`: `fullscreen` state initialized from `isFullscreen()`, kept in sync by an effect on `onFullscreenChange`; `onFullscreenToggle` added to the shared `settings` object (like `onOldTvToggle`). This is low-frequency state, so it belongs in React.
+- `src/components/SettingsControls.jsx`: the `Button` after OLD TV, rendered only if `canToggleFullscreen()`. The Settings screen and the Pause overlay both use it, so one change covers both.
+- `src/index.css`: re-measure against both mockups with five buttons (Settings: first button at about 245px, 131px pitch; Pause: panel and buttons vertically centered, the arc cut at the panel's edges, 64px padding) and check the mobile and four-button cases still match their mockups. The existing `.settings-menu .menu__items` margin (217u) is for one button count only.
+- The controller needs no change (it selects any `Button` by position), but check up/down order and that `<<< BACK` / `<<< RESUME` still work with the right face button.
+- The demo build: same behavior (no `isDemo` branch). The demo is never embedded in an iframe, so no `allow="fullscreen"` is needed.
+
+**Docs**
+
+- `docs/navigation.md`: the button in the Settings Screen and Pause Overlay lists, with "web and desktop only".
+- `docs/graphical-specs.md`: Settings and "Pause overlay" sections (button list, new heights, mockup names).
+- `docs/game-controller.md`: the web limitation above.
+- `docs/project-structure.md`: `src/fullscreen.js`.
+- `docs/design-decisions.md`: the choices above, under a new "Fullscreen" heading.
+- `docs/implementation-status.md`: Phase 71, when done.
+
+**Verification** (headless Chrome, plus a real Safari and Firefox if available)
+
+- Settings and Pause: the button shows `FULLSCREEN OFF`, enters fullscreen on click and tap, shows `ON`; leaving with the browser's Esc flips the label with no click; the layout matches both mockups at 1920x1080, 1280x800 and 640x480.
+- With the Fullscreen API disabled (or iPhone Safari), and in the Capacitor builds, the button is absent and the menus match the mobile mockups.
+- Pause overlay: entering and leaving fullscreen in a running level keeps it paused, the canvas and the menu background resize with no CRT artifacts, and the game resumes normally.
+- Controller: the button can be selected and pressed; on the web a failed request leaves `OFF` and nothing breaks.
+- `npm run build`, `npm run build:demo`, `npm run cap:sync` unchanged otherwise.
+
+---
+
+### Phase D6 — Fullscreen toggle on desktop
+
+**Goal**
+
+The same button, in the Electron build, controlling the real window. Completes the "Window behavior: fullscreen toggle, windowed resizing…" item of `docs/desktop-build.md` section 3 (the remembered window size stays out of scope).
+
+**Choices**
+
+- **The window state lives in the main process**, the only one that can change it, and the page asks and listens through the preload bridge. Same pattern as `quit`: no `ipcRenderer` exposed, only named functions, and messages accepted only from `app://bouncerback/` pages (`event.senderFrame.url`).
+- **Starts fullscreen, as now, unless the player chose otherwise last time.** The choice is saved in the main process (a small `settings.json` in `app.getPath('userData')`, read before the window is created), not in the page's `localStorage`: the window must open in the right mode on the first frame, with no flash from fullscreen to windowed. This is the first desktop-only saved value; it is not mixed into the game's saved data (the web and mobile builds don't have it).
+- **Windowed mode** opens as a resizable 1280x720 window centered on the screen, with a 16:9-friendly minimum (e.g. 640x360). The UI already scales with the viewport and was checked at several sizes, so nothing else is needed. The remembered window size and position are not part of this phase.
+- **F11 and the button are the same thing:** F11 keeps working (`before-input-event` in `electron/main.js`) and calls the same function, so the label can't disagree with the window. The label follows the window's `enter-full-screen` / `leave-full-screen` events, which also cover the OS's own ways out (macOS green button, Win+Up, Alt+Enter, window managers).
+- **Escape still doesn't leave fullscreen** (`docs/navigation.md`, "Desktop Escape key"): the button and F11 are the ways.
+- **Steam Deck Game Mode:** the button is shown there like anywhere else, with no special case. Many games offer windowed mode on the Deck without knowing the device, and gamescope handles the window; what the Deck does with it is only noted in the Phase D1 test results.
+- **Controller on desktop:** works, since Electron needs no user gesture for fullscreen, unlike the browser.
+
+**Implementation**
+
+- `electron/main.js`: a `getFullscreen` handler (`ipcMain.handle`) and a `setFullscreen` handler (`ipcMain.on`), both checking the sender; the window's `enter-full-screen` / `leave-full-screen` events send `fullscreen-changed` with the state to the page and save it; F11 reuses the same setter; read the saved choice and pass `fullscreen` plus the windowed size and `show: false` until `ready-to-show` if a flash shows up.
+- `electron/preload.cjs`: `getFullscreen()`, `setFullscreen(on)` and `onFullscreenChange(callback)`, the last wrapping `ipcRenderer.on` and returning an unsubscribe function, so the event object never reaches the page.
+- `src/desktop.js`: thin wrappers of the three bridge calls (no-ops without the bridge).
+- `src/fullscreen.js` (from Phase 71): in the desktop build, `canToggleFullscreen()` is true, and the other four functions go through `src/desktop.js` instead of the browser API. `isFullscreen()` is async on desktop; initialize the React state from the bridge's answer on mount, or expose the initial value synchronously from the preload (read once at load) to avoid a wrong first label.
+- `docs/desktop-build.md`: update "Test builds" ("starts fullscreen unless it was left windowed"), tick the section 3 row, and add a line to "Steam Deck test results" to note what the toggle does there. Mention the saved `settings.json`'s location next to `launch-info.txt`.
+- `docs/design-decisions.md`: the choices above, under "Desktop build (Steam)".
+- `docs/project-structure.md`: only if a new file is added.
+- `docs/implementation-status.md`: Phase D6 in the desktop & Steam section, when done.
+
+**Verification** (on the Mac; Windows under CrossOver where it applies; Deck in Phase D1's test)
+
+- Fresh start: fullscreen, label `FULLSCREEN ON`. Button to windowed: a 1280x720 window, label `OFF`, UI scaled, no artifacts in the CRT or the menu background; resize the window; back to fullscreen.
+- F11, the macOS green button and Ctrl+Cmd+F all keep the label right.
+- Quit while windowed and relaunch: it opens windowed with `OFF` and no flash; the same for fullscreen. A missing or corrupt `settings.json` falls back to fullscreen.
+- Pause overlay in a running level: the toggle works and the game stays paused; Escape never leaves fullscreen; the controller can press the button.
+- The web, demo and mobile builds are unchanged by D6 (no bridge: the web path of Phase 71 runs).
