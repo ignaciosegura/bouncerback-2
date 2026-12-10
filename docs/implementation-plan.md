@@ -45,6 +45,84 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
+### Web demo (Phases 64–67)
+
+**Goal**
+
+A demo build for the web, deployed in place of the full web version. It differs from the full game in three things only, and everything else is unchanged:
+
+1. The Main Menu logo has the word "demo" below "BOUNCERBACK", aligned to its right.
+2. Only levels 1–4 are playable. Level Select still shows levels 5–9, as locked buttons that never unlock.
+3. Level 4's You Win! interstitial uses a demo picture and text. Level 1's interstitial stays as it is.
+
+Assets the demo doesn't use (the music of levels 5–9, their interstitial pictures, level 4's full-game picture) are **not in the demo build**: not in `dist/`, and not uploaded.
+
+The mobile (Capacitor) and desktop (Electron) builds stay the full game. The pictures, the texts and the logo mockup are still to come from the user, so Phases 66 and 67 wait for them. Phases 64 and 65 don't.
+
+**Choices**
+
+- **One codebase, a Vite build mode.** `vite build --mode demo` makes the demo, and a plain `vite build` makes the full game. The code reads the mode through one exported flag, `isDemo` in a new `src/demo.js` (like `isDesktop` in `src/desktop.js`), set from `import.meta.env.MODE`. A separate branch or a copy of the project would drift.
+- **Levels 1–4 are tiers 0 and 1**, so the demo stops cleanly at a tier boundary. Unlocking works as it does now: beating levels 2–4 unlocks nothing, because no playable tier comes after them.
+- **What goes into the bundle is decided at build time, from the level files.** Today `import.meta.glob` bundles every level, every track and every interstitial picture, whatever uses them. Not importing an asset is the only sure way to keep it out of `dist/`: code that is never reached after the `isDemo` check can still leave its asset files behind. A small Vite plugin (`scripts/vite-game-content.js`) reads `src/levels/*.json` in Node and generates one virtual module, `virtual:game-content`, with:
+  - the level data: all levels in the full build, levels 1 to the demo's last level in the demo;
+  - URL imports for only the tracks those levels' `soundTrack` names, plus the menu and result tracks (`main_title`, `game_over_lose`, `game_over_win`);
+  - URL imports for only the interstitial pictures those levels use, taking each level's `demo` replacement in the demo build (see Phase 66);
+  - in the demo, the number and tier of each level left out (no names, no other data), for the locked buttons of Phase 65.
+
+  `levelLoader.js` and `soundManager.js` import from it instead of using their globs. The demo's last level is one constant in the plugin. A side effect: the full build also stops shipping interstitial pictures that no level uses (today `doctor_1.png`, `void.png`, `circles_5.png`).
+- **Sound effects used only by levels 5–9 are left out too**: the `_reversed` copies (only where time goes backwards, level 6) and `ring_collapse` / `ring_collapse_final` (only with `ringCollapse`, level 9). The plugin includes them only when a level it includes needs them (`timeGoesBackwards`, `ringCollapse`). `launch_super` stays: level 4 has the supercharged atom. *To confirm with the user: the request names music and pictures, and these are the same kind of unused asset.*
+- **Commands.** `npm run build:demo` and `npm run dev:demo` (`--mode demo`). `build:deploy` builds the demo before uploading it, so the web site becomes the demo. `build` / `cap:sync` / `desktop:*` / `build:desktop:*` stay full. `build:all` keeps working as it is, since it deploys through `build:deploy`.
+- **A check after every demo build**: `scripts/check-demo-build.js`, run by `build:demo`, fails when `dist/` has any track or picture that isn't on the plugin's list for the demo. Without it, a stray glob added later would bring the files back without anyone noticing.
+
+---
+
+#### Phase 64 — Demo build mode, levels 1–4 only
+
+- `src/demo.js` with `isDemo`.
+- `scripts/vite-game-content.js` (the plugin above), registered in `vite.config.js`. In `npm run dev` / `dev:demo` it watches `src/levels/` and reloads the module when a level file changes, as the glob does now.
+- `levelLoader.js`: levels and interstitial URLs come from `virtual:game-content`. `highestTier` and the tier gap check then use only the levels in the build, so `getLevelProgress` holds the saved tier at 1 in the demo. Progress saved by the full web version (same site) loads without errors.
+- `soundManager.js`: tracks and sound effects from `virtual:game-content`.
+- `scripts/check-demo-build.js`, and the `package.json` scripts above.
+- The Konami Code (Phase 53) unlocks levels 1–4 in the demo, and locks them again as on a fresh install. It needs no change.
+
+**Verification**
+
+- `npm run build:demo`: the check passes, and `dist/assets/` has only the four tracks of levels 1–4, the three menu and result tracks, `circles_1.png` and level 4's picture (its full-game one until Phase 66), and no `_reversed` or `ring_collapse` sounds. Levels 1–4 play from start to end with music. Level Select shows two rows (until Phase 65).
+- `npm run build`: the full game is unchanged (all nine levels, all music, every picture a level uses). `npm run lint` and `npm run validate:levels` pass.
+
+#### Phase 65 — Locked levels 5–9 on the demo's Level Select
+
+- `LevelSelectionMenuScreen` gets, in the demo, the left-out levels' numbers and tiers. It draws them in their tier rows like any locked level (`LOCKED_LABEL`, disabled), so the screen looks like the full game's `LEVEL MENU (LOCKED LEVELS)` mockup. They can never unlock, and the controller's menu navigation skips them as it does other locked buttons.
+- No level name or data of levels 5–9 is in the demo bundle.
+
+**Verification**: demo Level Select with nothing beaten, with levels 1–4 beaten, and after the Konami Code: rows of 1, 3, 2, 2 and 1 buttons, with 5–9 always locked. Mouse, touch and controller. In the full build, nothing changes.
+
+#### Phase 66 — Demo interstitial for level 4 *(waits for the picture and text)*
+
+- Level file schema: optional `demo` object, `additionalProperties: false`, holding the replacements the demo uses for this level: for now only `youWinInterstitial`, the same shape as the existing field. It goes only into `level4.json`. `validate:levels` checks its picture exists like the others.
+- Demo pictures go in `assets/interstitials/demo/`. The full build never imports them (the plugin skips `demo` fields when not building the demo).
+- The loader gives the engine the demo replacement when `isDemo` is set. The engine and `InterstitialText` stay unchanged.
+
+**Verification**: demo: beating level 4 shows the demo picture and text, and level 1 still shows `circles_1.png`. Full build: level 4 shows `circles_2.png`, and the demo picture isn't in `dist/`. `validate:levels` passes and fails on a demo picture that doesn't exist.
+
+#### Phase 67 — "demo" in the Main Menu logo *(waits for the mockup)*
+
+- The word goes into the logo as vector shapes, drawn by `MenuLogo` in PixiJS like the letters (no bitmap, no HTML text), from path data added to `logoPieces.js` from the supplied art. Only when `isDemo` is set.
+- Where the logo's box ends (React sends it on resize and screen changes) and the gap to PLAY follow the demo mockup (to be added as `docs/mockups/MAIN MENU - demo.png`).
+- *To settle with the mockup:* whether "demo" blinks and plays the logo's screen transitions like the letters, or appears with the logo as one unit. The default is to treat it as one more piece.
+
+**Verification**: demo Main Menu at 16:9, 16:10 and a phone's shape, OLD TV on and off, with screen-in and screen-out: the word sits where the mockup puts it, and the menu buttons don't move. Full build: the logo is unchanged.
+
+**Docs** (as part of each phase)
+
+- `docs/tech-stack.md`: the build modes, the content plugin, the demo check. `docs/project-structure.md`: `src/demo.js`, the two scripts, `assets/interstitials/demo/`.
+- `docs/game-rules.md`, "Level unlocking": the demo's levels and its locked levels 5–9.
+- `docs/level-file-schema.json` and AGENTS.md's "Level Files": the `demo` field (Phase 66).
+- `docs/graphical-specs.md`, "Game logo" (Phase 67) and "End-of-level interstitials" (Phase 66).
+- `docs/info-for-testers.md`: how to run the demo (`dev:demo`) and what the Konami Code does there.
+- `docs/design-decisions.md`: a "Web demo" section with the choices above and their reasons.
+- `docs/implementation-status.md`: Phases 64–67.
+
 ### Phase D1 — Desktop test build for the Steam Deck
 
 **Goal**
