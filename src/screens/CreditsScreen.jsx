@@ -1,17 +1,13 @@
 import Screen from '../components/Screen.jsx'
 import Menu from '../components/Menu.jsx'
 import Button from '../components/Button.jsx'
+import { openLink } from '../utils/openLink.js'
 
 const NIK_NAK_URL = 'https://www.niknak.es'
 const MAN_FROM_SPACE_URL = 'https://www.manfromspace.com'
 const LICENSES_URL = 'https://github.com/ignaciosegura/bouncerback-2/blob/master/THIRD-PARTY-LICENSES.md'
 
-// Buttons rather than links, so the game controller can select them. They open in a new tab; the
-// desktop build hands them to the system browser
-function openLink (url) {
-  return () => window.open(url, '_blank', 'noopener,noreferrer')
-}
-
+// The links are buttons, so the game controller can select them.
 // Mixed case on purpose (CREDITS mockup); the line breaks are the mockup's
 export default function CreditsScreen ({ onBack }) {
   return (

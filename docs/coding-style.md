@@ -52,7 +52,7 @@ Don't create a class just to group functions that share no state: use a module o
 - **Top-level functions are declarations:** `export function name ()` for the module's API, plain `function name ()` for private helpers, one-liners included. No top-level arrow functions, exported or not (`const name = () => …`). Private helpers stay unexported and are defined above the code that uses them when that reads naturally.
 - **Inside a function or a component, use `const name = (…) => { … }`** for functions that close over local state: event handlers, the `select` / `cancelPress` helpers inside `startMenuNavigation`, a component's `navigate` or `exitToMenu`.
 - **Write a callback inline** when it is short and used once: `array.map((level) => level.number)`, `onClick={() => navigate(SCREENS.SETTINGS)}`. When an inline callback grows beyond a line or two, or needs a comment, give it a name.
-- **A function that returns a function** is fine when it removes repetition at the call sites: `endLevel(SCREENS.GAME_OVER)` in `App.jsx`, `openLink(url)` in `CreditsScreen.jsx`.
+- **A function that returns a function** is fine when it removes repetition at the call sites: `endLevel(SCREENS.GAME_OVER)` in `App.jsx`, `openLink(url)` in `utils/openLink.js`.
 - **Functions that start something return their cleanup** (`watchGamepads`, `onTrackStart`, `onBackButton`, `startMenuNavigation`), so a React effect can `return` it directly.
 
 ### When to extract a helper

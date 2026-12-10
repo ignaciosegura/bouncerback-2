@@ -121,7 +121,7 @@ See the LEVEL MENU and LEVEL MENU (LOCKED LEVELS) mockups.
 * The You Win! interstitials' pictures use a yellow background, #FFDD00 (see "Colors"). It's part of the PNGs, not set in code.
 * It's drawn in the game canvas, full screen, scaled to fit whole and centered: black bars where the screen's shape differs from the picture's (e.g. 16:10 on the Steam Deck, wide phones). Pictures are made at 1920x1080, like the mockups, and are deliberately low fidelity.
 * It always goes through the same bloom and CRT layers as the arena (the CRT with its own overrides, `INTERSTITIAL_CRT_OVERRIDES`), even with OLD TV off: it's a still picture, so a lower frame rate doesn't matter, and the darker picture keeps the white text readable. It never gets the zoom blur (it radiates from the core, which the picture doesn't have).
-* The web demo can have its own picture and text for a level (the level file's `demo` object): level 4, its last one, thanks the player and gives the full game's address. The address is plain text, not a link, since taps pass through the text.
+* The web demo can have its own picture and text for a level (the level file's `demo` object): level 4, its last one, thanks the player and gives the full game's address. The address is plain text, not a link, since taps pass through the text. The You Win! screen after it has a FULL GAME button that opens that page, above TRY AGAIN and the same size.
 * Presses are ignored for a short moment after it appears, so a stray tap at the end of the level doesn't skip it. The length is set in `src/game/interstitialSettings.js`.
 
 ## Game controller selection

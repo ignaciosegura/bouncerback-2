@@ -82,6 +82,7 @@ root/
     │       └── curvature.js        # The curved glass's formula in JavaScript, for pointer input (twin of crtWarp() in crt.glsl)
     ├── utils/                      # Helpers shared by every layer; no React, no PixiJS
     │   ├── math.js                 # Number helpers (clamp)
+    │   ├── openLink.js             # Opens a web page in a new tab (Credits, the demo's FULL GAME button)
     │   └── savedData.js            # What the game remembers between sessions (localStorage), safe when storage is unavailable
     ├── input/                      # Game controller (Gamepad API); no React, no PixiJS
     │   ├── gamepad.js              # Polled controller reader: button presses, sticks with drift thresholds
@@ -141,7 +142,7 @@ root/
     │   └── InterstitialText.jsx    # The text over an end-of-level interstitial picture (plain HTML over the canvas)
     ├── App.jsx                     # React top-level router / screen switcher
     ├── main.jsx                    # React entry point
-    ├── demo.js                     # `isDemo`: whether this is the web demo build (`vite --mode demo`)
+    ├── demo.js                     # `isDemo`: whether this is the web demo build (`vite --mode demo`), and the full game's address
     ├── desktop.js                  # Desktop (Electron) builds: `isDesktop` and `quitDesktop()` through the preload bridge; no-ops elsewhere
     └── index.css                   # Global styles & mobile safe-area setup
 └── project-files/                  # non-code files for asset building (project files). Affinity, Ableton Live project files, 

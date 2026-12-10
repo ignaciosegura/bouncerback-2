@@ -94,7 +94,8 @@ The demo build for the web (`vite --mode demo`), planned in `docs/implementation
 - [x] **Phase 65** — Locked levels 5–9 on the demo's Level Select (drawn like any locked level, they never unlock; only their number and tier are in the demo) — *checked in headless Chrome with mouse, touch and a simulated controller, Konami Code included; not tried with a real one*
 - [x] **Phase 66** — Demo interstitial for level 4 (a picture and text that send the player to the full game at itch.io, set by the level file's optional `demo` object; each build has only its own) — *checked in headless Chrome at 1280x720 and 844x390; not checked on a real phone*
 - [x] **Phase 67** — "DEMO" in the Main Menu logo (vector outlines of the game's font at 51px, under the wordmark and flush with its right edge, drawn with the logo so the CRT processes it; it doesn't blink; adds `isDemo` and `npm run dev:demo`) — *checked in headless Chrome at 1920x1080, 1280x800, 844x390 and 640x480; not checked on a real phone*
-- [ ] **Phase 69** — FULL GAME button on the demo's You Win! screen (opens the itch.io page, after the demo's last level)
+- [x] **Phase 69** — FULL GAME button on the demo's You Win! screen (first button, only after the demo's last level; opens the itch.io page in a new tab) — *checked in headless Chrome with mouse and a simulated controller; not checked whether browsers let a real controller open the tab*
+- [ ] FULL GAME button on the demo's Main Menu — *to be planned*
 
 ## Time Goes Backwards (Anticoherence) — ✅ Complete
 

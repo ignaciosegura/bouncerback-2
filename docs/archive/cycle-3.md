@@ -811,6 +811,18 @@ The end-of-level pictures always get the bloom and the CRT, even with OLD TV off
 
 ---
 
+### Phase 69 — FULL GAME button on the demo's You Win! screen
+
+A player who beats the demo's last level can open the full game's page at itch.io with one press. Level 4's interstitial gives the address only as plain text.
+
+- **Where:** only in the demo, on You Win! after its last level, as the first button, above TRY AGAIN, so a controller arrives with it selected. Not after levels 1–3, and never on Game Over. It doesn't blink. It opens a new tab, like the Credits screen's buttons.
+- `src/utils/openLink.js` (new): `openLink(url)`, moved out of `CreditsScreen.jsx`.
+- `src/demo.js`: `FULL_GAME_URL`. It was planned in `YouWinScreen.jsx`, but the Main Menu will need it too. Level 4's `demo` text has the same address.
+- `src/screens/ResultScreen.jsx`: `children`, extra buttons above the usual two.
+- `src/screens/YouWinScreen.jsx`: the button, with `isDemo` and the new `isLastLevel` prop, which `App.jsx` sets. The full game's bundle has neither the button nor the address.
+
+---
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -893,3 +905,6 @@ The end-of-level pictures always get the bloom and the CRT, even with OLD TV off
 - DEMO in the logo (Phase 67): 1280x800, a wide phone shape and a small window: the word keeps its place relative to the K, and touches neither PLAY nor the gamepad indicator's text.
 - DEMO in the logo (Phase 67): Full build: the logo is unchanged and the bundle doesn't contain the DEMO path. `npm run lint` passes.
 - Interstitials' OLD TV look (Phase 68): with OLD TV off, the arena is drawn flat and the interstitial after it has the bloom and the CRT. A tap continues to the result screen as before. With OLD TV on nothing changes.
+- FULL GAME button (Phase 69): demo: after level 4, You Win! shows FULL GAME, TRY AGAIN and MAIN MENU; FULL GAME opens the itch.io page in a new tab, and the game stays on You Win!. After levels 1–3, and on Game Over, only the two usual buttons. Nothing is cut off at 1280x720, 844x390 and 640x480.
+- FULL GAME button (Phase 69): Controller: FULL GAME is selected on arrival. Check with a real one, in Chrome, Firefox and Safari, that the new tab opens: browsers may block a tab that doesn't come from a click, a tap or a key. The Credits screen's buttons work the same way.
+- FULL GAME button (Phase 69): Full build: You Win! doesn't change, after level 9 included, and the itch.io address isn't in the build.

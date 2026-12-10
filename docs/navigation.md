@@ -55,6 +55,7 @@ Every change from one screen to another plays the screen transition (see "Screen
   - Score
   - Hi-Score
   - Max (the level's score ceiling, see "Max score" in `docs/level-difficulty-table.md`)
+  - Full Game Button (web demo only, after its last level: opens the full game's itch.io page in a new tab)
   - Try Again Button (restarts the same level from scratch: score reset to 0, lives reset to the level file's value)
   - Main Menu Button
 

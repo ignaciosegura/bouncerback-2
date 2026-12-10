@@ -7,8 +7,8 @@ import TextBox from '../components/TextBox.jsx'
 // Set to true to show it again; the score ceiling is still calculated and passed in.
 const SHOW_MAX_SCORE = false
 
-// Shared layout of the Game Over and You Win! screens
-export default function ResultScreen ({ title, score, hiScore, maxScore, onTryAgain, onMainMenu }) {
+// Shared layout of the Game Over and You Win! screens. `children`: extra buttons, above the usual two
+export default function ResultScreen ({ title, score, hiScore, maxScore, onTryAgain, onMainMenu, children }) {
   return (
     <Screen variant="dark" className="result-screen">
       <TextBox size="title">{title}</TextBox>
@@ -25,6 +25,7 @@ export default function ResultScreen ({ title, score, hiScore, maxScore, onTryAg
         )}
       </dl>
       <Menu>
+        {children}
         <Button onClick={onTryAgain}>TRY AGAIN</Button>
         <Button onClick={onMainMenu}>MAIN MENU</Button>
       </Menu>

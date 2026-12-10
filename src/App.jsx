@@ -283,6 +283,7 @@ export default function App () {
           score={score}
           hiScore={hiScore}
           maxScore={level.maxScore}
+          isLastLevel={level === levels.at(-1)}
           onTryAgain={() => startLevel(level)}
           onMainMenu={goToMainMenu}
         />
