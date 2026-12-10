@@ -174,6 +174,10 @@ export function spawnDelay (spawnInterval, random = Math.random) {
 // The build's levels, ordered by number: all of them, or only the first ones in the web demo
 export const levels = levelFiles.map(({ number, data }) => loadLevel(data, number))
 
+// The levels left out of the web demo, only { number, tier }: Level Select shows them, always locked.
+// Empty in the full game
+export { lockedLevels } from 'virtual:game-content'
+
 // Tiers unlock one after another, so they must run from 0 with no gaps: a missing tier would keep
 // every tier after it locked forever
 export const highestTier = Math.max(...levels.map((level) => level.tier))

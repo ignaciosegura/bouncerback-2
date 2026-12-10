@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import * as soundManager from './audio/soundManager.js'
-import { levels } from './game/levelLoader.js'
+import { levels, lockedLevels } from './game/levelLoader.js'
 import { getHiScore, beatHiScore } from './game/highScore.js'
 import { getOldTv, setOldTv } from './game/oldTv.js'
 import { getLevelProgress, registerLevelWin, toggleAllLevelsUnlocked } from './game/levelProgress.js'
@@ -241,6 +241,7 @@ export default function App () {
       return (
         <LevelSelectionMenuScreen
           levels={levels}
+          lockedLevels={lockedLevels}
           levelProgress={levelProgress}
           onSelectLevel={startLevel}
           onBack={goToMainMenu}

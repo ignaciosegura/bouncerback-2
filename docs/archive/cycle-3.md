@@ -741,6 +741,17 @@ The web demo is the same code built with `vite build --mode demo`, with only lev
 
 ---
 
+### Phase 65 — Locked levels 5–9 on the demo's Level Select
+
+The demo's Level Select shows the levels it doesn't have as locked buttons, in their tier rows, so it looks like the full game's with those tiers locked. They never unlock. The demo has only their number and tier (`lockedLevels` in `virtual:game-content`, from Phase 64), not their names or data.
+
+**Implementation**
+
+- `src/game/levelLoader.js` exports `lockedLevels`, empty in the full game, and `App.jsx` passes it to the screen. It's apart from `levels`, so the level progress and the Konami Code know only the levels that can be played.
+- `src/screens/LevelSelectionMenuScreen.jsx`: draws both lists in the tier rows. A level in `lockedLevels` is locked whatever the progress says, so it would stay locked even if the demo ended in the middle of a tier. The controller skips it as it does any disabled button.
+
+---
+
 ### Phase 67 — "DEMO" in the Main Menu logo
 
 The demo's Main Menu logo has the word DEMO, uppercase, under the end of the wordmark (`docs/mockups/MAIN MENU (demo).png`). It's part of the logo's vector art, drawn by PixiJS with the letters, so the CRT effect processes it when OLD TV is on.
@@ -848,6 +859,9 @@ It needs only `isDemo` and `dev:demo` from Phase 64. It was done before Phase 64
 - Demo build (Phase 64): Levels 1–4 play from start to end with music and effects, and with no "unknown sound effect" warning in the console. Level Select shows two rows (until Phase 65), also with the full game's progress saved in the browser.
 - Demo build (Phase 64): `node scripts/check-demo-build.js` fails on a full build, and lists the files that shouldn't be there.
 - Demo build (Phase 64): `npm run build`: all nine levels, all music, all sound effects, every picture a level uses. `npm run lint` and `npm run validate:levels` pass.
+- Demo's locked levels (Phase 65): demo Level Select with nothing beaten, with levels 1–4 beaten, with the full game's progress saved, and after the Konami Code (once and twice): rows of 1, 3, 2, 2 and 1 buttons, with 5–9 always locked.
+- Demo's locked levels (Phase 65): Clicking or tapping a locked level does nothing, and the controller goes from the last playable row to `<<< BACK`.
+- Demo's locked levels (Phase 65): No name of levels 5–9 is in the demo's scripts. In the full build, Level Select doesn't change, and the Konami Code unlocks all nine levels.
 - DEMO in the logo (Phase 67): `npm run dev:demo` at 1920x1080 with OLD TV off: a screenshot over the mockup matches, for the word and the buttons.
 - DEMO in the logo (Phase 67): OLD TV on: DEMO gets the scanlines, curvature and color fringes with the letters. Switching OLD TV in Settings and coming back keeps it so.
 - DEMO in the logo (Phase 67): Screen-in, screen-out (tint and shake in step with the letters), and DEMO steady while the letters blink, with the holes of the D and the O open throughout.

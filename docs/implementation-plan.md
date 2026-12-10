@@ -45,7 +45,7 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
-### Web demo (Phases 65–66; Phases 64, the demo build, and 67, the DEMO word in the logo, are done)
+### Web demo (Phase 66; Phases 64, the demo build, 65, the locked levels, and 67, the DEMO word in the logo, are done)
 
 **Goal**
 
@@ -57,9 +57,9 @@ A demo build for the web, deployed in place of the full web version. It differs 
 
 Assets the demo doesn't use (the music of levels 5–9, the sound effects only they play, their interstitial pictures, level 4's full-game picture) are **not in the demo build**: not in `dist/`, and not uploaded.
 
-The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4's demo picture and text are still to come from the user, so Phase 66 waits for them. Phase 65 doesn't.
+The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4's demo picture and text are still to come from the user, so Phase 66 waits for them.
 
-**Choices** (the build parts are done, in Phase 64; kept here for the phases left)
+**Choices** (already implemented, except level 4's `demo` replacement; kept here for Phase 66)
 
 - **One codebase, a Vite build mode.** `vite build --mode demo` makes the demo, and a plain `vite build` makes the full game. The code reads the mode through one exported flag, `isDemo` in `src/demo.js` (added in Phase 67; like `isDesktop` in `src/desktop.js`), set from `import.meta.env.MODE`. A separate branch or a copy of the project would drift.
 - **Levels 1–4 are tiers 0 and 1**, so the demo stops cleanly at a tier boundary. Unlocking works as it does now: beating levels 2–4 unlocks nothing, because no playable tier comes after them.
@@ -87,13 +87,6 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
 
 ---
 
-#### Phase 65 — Locked levels 5–9 on the demo's Level Select
-
-- `LevelSelectionMenuScreen` gets, in the demo, the left-out levels' numbers and tiers. It draws them in their tier rows like any locked level (`LOCKED_LABEL`, disabled), so the screen looks like the full game's `LEVEL MENU (LOCKED LEVELS)` mockup. They can never unlock, and the controller's menu navigation skips them as it does other locked buttons.
-- No level name or data of levels 5–9 is in the demo bundle.
-
-**Verification**: demo Level Select with nothing beaten, with levels 1–4 beaten, and after the Konami Code: rows of 1, 3, 2, 2 and 1 buttons, with 5–9 always locked. Mouse, touch and controller. In the full build, nothing changes.
-
 #### Phase 66 — Demo interstitial for level 4 *(waits for the picture and text)*
 
 - Level file schema: optional `demo` object, `additionalProperties: false`, holding the replacements the demo uses for this level: for now only `youWinInterstitial`, the same shape as the existing field. It goes only into `level4.json`. `validate:levels` checks its picture exists like the others.
@@ -102,15 +95,14 @@ The mobile (Capacitor) and desktop (Electron) builds stay the full game. Level 4
 
 **Verification**: demo: beating level 4 shows the demo picture and text, and level 1 still shows `circles_1.png`. Full build: level 4 shows `circles_2.png`, and the demo picture isn't in `dist/`. `validate:levels` passes and fails on a demo picture that doesn't exist.
 
-**Docs** (as part of each phase)
+**Docs** (as part of the phase)
 
 - `docs/project-structure.md`: `assets/interstitials/demo/` (Phase 66).
-- `docs/game-rules.md`, "Level unlocking": the demo's locked levels 5–9 (Phase 65).
 - `docs/level-file-schema.json` and AGENTS.md's "Level Files": the `demo` field (Phase 66).
 - `docs/graphical-specs.md`, "End-of-level interstitials" (Phase 66).
-- `docs/info-for-testers.md`, "Web demo": the locked levels (Phase 65) and level 4's picture (Phase 66).
+- `docs/info-for-testers.md`, "Web demo": level 4's picture.
 - `docs/design-decisions.md`: the choices above and their reasons, in the "Web demo" section.
-- `docs/implementation-status.md`: Phases 65–66.
+- `docs/implementation-status.md`: Phase 66.
 
 ### Phase D1 — Desktop test build for the Steam Deck
 

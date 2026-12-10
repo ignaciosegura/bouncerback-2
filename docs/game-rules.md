@@ -159,7 +159,7 @@ The levels are grouped in tiers, set by the `tier` field of each level file (for
 * Locked levels can't be played: Level Select shows them, without their name, and they can't be selected (see `navigation.md`).
 * Level Select shows the unlocked levels still to beat by blinking their name; beaten levels' names are steady (see "Level Select" in `graphical-specs.md`). How To Play doesn't explain it: the player works it out from the blinking Intro button and from how Level Select changes.
 * **Konami Code:** on Level Select, the Konami Code on a game controller's d-pad unlocks every level; entered again with every level unlocked, it resets the progress to a fresh install's (only tier 0 unlocked, no beaten levels). See "Menus" in `game-controller.md`.
-* **Web demo:** only the first two tiers (levels 1 to 4) are in it. They unlock as in the full game, and beating them all unlocks nothing more. The Konami Code unlocks and resets those levels only.
+* **Web demo:** only the first two tiers (levels 1 to 4) are in it. They unlock as in the full game, and beating them all unlocks nothing more. Level Select shows the other levels as locked ones, and they never unlock. The Konami Code unlocks and resets only the levels in the demo.
 
 # High Score
 

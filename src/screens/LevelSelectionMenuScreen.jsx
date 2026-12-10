@@ -18,7 +18,8 @@ function rowsByTier (levels) {
   return [...rows.values()]
 }
 
-export default function LevelSelectionMenuScreen ({ levels, levelProgress, onSelectLevel, onBack }) {
+// `lockedLevels` ({ number, tier }) aren't in this build: they're drawn like any locked level, and never unlock
+export default function LevelSelectionMenuScreen ({ levels, lockedLevels, levelProgress, onSelectLevel, onBack }) {
   // The level picked to play: its name stops blinking and stays steady through the screen-out
   const [selectedLevel, setSelectedLevel] = useState(null)
 
@@ -31,10 +32,10 @@ export default function LevelSelectionMenuScreen ({ levels, levelProgress, onSel
       style={{ '--level-label-chars': LEVEL_NAME_MAX_LENGTH }}
     >
       <Menu footer={<Button className="level-select__button" data-gamepad="back" onClick={onBack}>&lt;&lt;&lt; BACK</Button>}>
-        {rowsByTier(levels).map((row) => (
+        {rowsByTier([...levels, ...lockedLevels]).map((row) => (
           <div key={row[0].tier} className="level-select__row">
             {row.map((level) => {
-              const unlocked = isLevelUnlocked(level, levelProgress)
+              const unlocked = !lockedLevels.includes(level) && isLevelUnlocked(level, levelProgress)
               // Unlocked but not beaten yet: its name blinks (graphical-specs "Level Select")
               const pending = unlocked && !levelProgress.beatenLevels.includes(level.number)
               return (
