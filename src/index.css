@@ -536,6 +536,8 @@ button {
 /* HUD (GAMEPLAY mockup) */
 
 .hud {
+  /* Above the Pause overlay's panel, which can reach the TIME stat (GAMEPLAY PAUSE MENU mockup) */
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -578,10 +580,18 @@ button {
   background: currentColor;
 }
 
-/* Settings: the controls start 360px from the top, not centered (SETTINGS MENU mockup) */
+/* Settings (SETTINGS MENU mockups): five slots, MUSIC, SFX, OLD TV, FULLSCREEN and BACK, centered
+   on the screen. Where FULLSCREEN is hidden (the mobile apps) its slot stays empty, so the other
+   buttons don't move. */
+.settings-menu {
+  padding-bottom: calc(251 * var(--u));
+}
+
 .settings-menu .menu__items {
-  margin-top: calc(217 * var(--u));
+  margin-top: calc(109 * var(--u));
   margin-bottom: auto;
+  /* Four buttons (70px) and three gaps (64px) */
+  min-height: calc(472 * var(--u));
 }
 
 /* Pause overlay (GAMEPLAY PAUSE MENU mockup): the menu centered on a panel in the gameplay
@@ -599,8 +609,9 @@ button {
   pointer-events: auto;
 }
 
-/* With the menu's 64px gap: 128px between OLD TV and EXIT TO MENU */
-.pause-overlay__exit {
+/* Where FULLSCREEN is hidden (the mobile apps), with the menu's 64px gap: 128px between OLD TV and
+   EXIT TO MENU. With FULLSCREEN, the buttons are evenly spaced (GAMEPLAY PAUSE MENU mockups) */
+.pause-overlay__exit--spaced {
   margin-top: calc(64 * var(--u));
 }
 

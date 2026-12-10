@@ -96,6 +96,7 @@ The demo build for the web (`vite --mode demo`), now complete; its phases are in
 - [x] **Phase 67** — "DEMO" in the Main Menu logo (vector outlines of the game's font at 51px, under the wordmark and flush with its right edge, drawn with the logo so the CRT processes it; it doesn't blink; adds `isDemo` and `npm run dev:demo`) — *checked in headless Chrome at 1920x1080, 1280x800, 844x390 and 640x480; not checked on a real phone*
 - [x] **Phase 69** — FULL GAME button on the demo's You Win! screen (first button, only after the demo's last level; opens the itch.io page in a new tab) — *checked in headless Chrome with mouse and a simulated controller; not checked whether browsers let a real controller open the tab*
 - [x] **Phase 70** — FULL GAME button on the demo's Main Menu (under CREDITS, following the MAIN MENU (demo) mockup; opens the itch.io page in a new tab) — *checked in headless Chrome at 1920x1080, 1280x800, 844x390 and 640x480, with mouse and a simulated controller; not checked on a real phone*
+- [x] **Phase 71** — FULLSCREEN button in Settings and the Pause overlay (web: Fullscreen API on the whole page, label follows the browser, not saved; hidden in the mobile apps and the desktop build until Phase D6; Settings is five fixed slots) — *checked in headless Chrome at 1920x1080, 844x390 and 640x480 with the mouse; not checked with a real controller, Safari, Firefox or a phone*
 
 ## Time Goes Backwards (Anticoherence) — ✅ Complete
 

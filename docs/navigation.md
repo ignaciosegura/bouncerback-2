@@ -30,6 +30,7 @@ Every change from one screen to another plays the screen transition (see "Screen
   - Music Volume dual-button
   - Sound FX Volume dual-button
   - OLD TV switch (the CRT layers on the game arena and on the menu screens' background animation and logo; on by default). Shows its current state: OLD TV ON / OLD TV OFF.
+  - Fullscreen switch *(web and desktop builds only; hidden in the mobile apps and in browsers without the Fullscreen API)*. Shows the current state: FULLSCREEN ON / FULLSCREEN OFF; pressing it toggles. On the web it follows the browser, so leaving with Esc or F11 updates it, and it isn't saved.
   - Back Button
 - **Game Screen** *(During gameplay)*
   - HUD (score, time, hi-score, lives)
@@ -39,7 +40,7 @@ Every change from one screen to another plays the screen transition (see "Screen
   - The level's tip text
   - READY Button (fades the tip out, then the level starts as usual). Not a screen change.
 - **Pause Overlay** *(second development cycle; shown on top of the frozen Game Screen, see the GAMEPLAY PAUSE MENU mockup)*
-  - The same controls as the Settings Screen (Music Volume, Sound FX Volume, Old TV toggle), so there's no separate Settings button
+  - The same controls as the Settings Screen (Music Volume, Sound FX Volume, Old TV toggle, Fullscreen switch where the Settings Screen has it), so there's no separate Settings button
   - Exit To Menu Button (leaves the level → Main Menu; the level's progress is lost)
   - Resume Button (`<<< RESUME`, in place of Settings' `<<< BACK`; closes the overlay and the game continues)
 - **End-of-level interstitial** *(not a screen: a picture drawn on the Game Screen's canvas, only for levels whose file names one for the outcome; see "End-of-level interstitials" in `graphical-specs.md`)*

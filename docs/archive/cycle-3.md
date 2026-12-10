@@ -831,6 +831,15 @@ The player can open the full game's itch.io page from the demo's Main Menu at an
 - `src/screens/MainMenuScreen.jsx`: the button, with `isDemo`, `FULL_GAME_URL` and `openLink()`. `layoutClass()` picks the layout.
 - `src/index.css`: `.main-menu-screen--demo` shares the desktop's button gap and count, not its logo gap.
 
+
+### Phase 71 — FULLSCREEN button in Settings and the Pause overlay (web)
+
+A `FULLSCREEN ON` / `FULLSCREEN OFF` button below OLD TV on the Settings screen and the Pause overlay (SETTINGS MENU and GAMEPLAY PAUSE MENU (desktop and web) mockups). The desktop build plugs into it in Phase D6.
+
+- `src/fullscreen.js`: `canToggleFullscreen()` (false in the native apps and the desktop build, and where the API is missing), `isFullscreen()`, `toggleFullscreen()` (a refused request changes nothing) and `onFullscreenChange()`; the `webkit` prefix is covered.
+- `src/App.jsx`: `fullscreen` state, kept in sync through `onFullscreenChange`; `onFullscreenToggle` in the shared `settings`. `src/components/SettingsControls.jsx`: the button.
+- `src/index.css`: the Settings screen is five fixed slots (first button at 238px, BACK at 774px, centered); the Pause overlay's `EXIT TO MENU` extra gap only where the button is hidden (`.pause-overlay__exit--spaced`); the HUD above the panel.
+
 ---
 
 ## Verification
@@ -921,3 +930,6 @@ The player can open the full game's itch.io page from the demo's Main Menu at an
 - FULL GAME on the Main Menu (Phase 70): demo: the five buttons match the MAIN MENU (demo) mockup, and the logo, DEMO, PLAY and the gamepad indicator are where they are in the full web game. Nothing is cut off or overlaps at 1920x1080, 1280x800, 844x390 and 640x480.
 - FULL GAME on the Main Menu (Phase 70): it opens the itch.io page in a new tab, and the game stays on the Main Menu. The controller starts on PLAY and reaches it going down from CREDITS. The screen-in and screen-out include it.
 - FULL GAME on the Main Menu (Phase 70): the full web build keeps its four buttons, and the desktop build its five with EXIT GAME last. The itch.io address isn't in the full build.
+- FULLSCREEN button (Phase 71): Settings and Pause overlay at 1920x1080: `FULLSCREEN OFF` turns to `ON` on a click and the page goes fullscreen; leaving with `document.exitFullscreen()` flips the label with no click. The Settings buttons are at 238, 372, 506, 640 and 774px (first and BACK match the mockups to within about 6px).
+- FULLSCREEN button (Phase 71): With the API disabled the button is gone and the other slots stay at 238, 372, 506 and 774px. Checked at 1920x1080, 844x390 and 640x480.
+- FULLSCREEN button (Phase 71): Pause overlay in level 1: toggling fullscreen keeps the game paused, TIME stays visible above the panel, and RESUME works. Not checked: a real controller, Safari and Firefox, the Capacitor builds.

@@ -121,50 +121,6 @@ Out of scope: Steamworks, the overlay, Proton, Steam depots, Windows and macOS b
 
 ---
 
-### Phase 71 — FULLSCREEN button in Settings and the Pause overlay (web, shared UI)
-
-**Goal**
-
-A `FULLSCREEN ON` / `FULLSCREEN OFF` button, below OLD TV, on the Settings screen and the Pause overlay, as in the SETTINGS MENU (desktop and web) and GAMEPLAY PAUSE MENU (desktop and web) mockups. This phase builds the button and makes it work in the browser (the web build and the demo); Phase D6 plugs the desktop build into it. The mobile builds don't show it (their mockups have no such button, and the apps are always fullscreen).
-
-**Choices**
-
-- **The label shows the current state**, like OLD TV (`ON` = the game is fullscreen now); pressing toggles it.
-- **Not saved on the web.** Browsers only allow fullscreen after a user gesture, so it can't be restored at launch. The label follows the real state through the `fullscreenchange` event, so leaving with the browser's own Esc or F11 updates it at once.
-- **The button is hidden where there is nothing to toggle:** native apps (`isNative`) and browsers without the Fullscreen API (`document.fullscreenEnabled` false, e.g. iPhone Safari). Where the API exists only with the `webkit` prefix (older Safari, iPad), use it. The hidden button changes the menu's layout (4 buttons instead of 5), so the menu takes its position from its own height.
-- **Fullscreen target: `document.documentElement`**, so the HTML layer (menus, HUD, Pause overlay) and the canvas go fullscreen together.
-- **A controller press doesn't count as a user gesture** for browsers (same reason as the Intro's audio unlock, see `docs/game-controller.md`). Activating FULLSCREEN with the controller can therefore fail on the web: the request's promise is rejected, the state doesn't change and the label stays `OFF` (no error shown). Accepted, and written in `docs/game-controller.md`. Entering with mouse, touch or keyboard works; leaving always works.
-- **Escape on the web** stays the browser's (leaves fullscreen) and the game still ignores it, as `docs/navigation.md` says. No change.
-- **Pause:** a browser can send `blur` when fullscreen starts or ends. Check that it doesn't pause a running level or double-pause; the button is only reachable from the Pause overlay in gameplay, so the game is already paused there.
-
-**Implementation**
-
-- `src/fullscreen.js` (new, plain module like `src/desktop.js`): `canToggleFullscreen()`, `isFullscreen()`, `toggleFullscreen()` (request or exit, errors swallowed) and `onFullscreenChange(handler)` (returns the cleanup; listens to `fullscreenchange` and `webkitfullscreenchange`). The desktop branch is added in D6, so `App` only knows this module.
-- `src/App.jsx`: `fullscreen` state initialized from `isFullscreen()`, kept in sync by an effect on `onFullscreenChange`; `onFullscreenToggle` added to the shared `settings` object (like `onOldTvToggle`). This is low-frequency state, so it belongs in React.
-- `src/components/SettingsControls.jsx`: the `Button` after OLD TV, rendered only if `canToggleFullscreen()`. The Settings screen and the Pause overlay both use it, so one change covers both.
-- `src/index.css`: re-measure against both mockups with five buttons (Settings: first button at about 245px, 131px pitch; Pause: panel and buttons vertically centered, the arc cut at the panel's edges, 64px padding) and check the mobile and four-button cases still match their mockups. The existing `.settings-menu .menu__items` margin (217u) is for one button count only.
-- The controller needs no change (it selects any `Button` by position), but check up/down order and that `<<< BACK` / `<<< RESUME` still work with the right face button.
-- The demo build: same behavior (no `isDemo` branch). The demo is never embedded in an iframe, so no `allow="fullscreen"` is needed.
-
-**Docs**
-
-- `docs/navigation.md`: the button in the Settings Screen and Pause Overlay lists, with "web and desktop only".
-- `docs/graphical-specs.md`: Settings and "Pause overlay" sections (button list, new heights, mockup names).
-- `docs/game-controller.md`: the web limitation above.
-- `docs/project-structure.md`: `src/fullscreen.js`.
-- `docs/design-decisions.md`: the choices above, under a new "Fullscreen" heading.
-- `docs/implementation-status.md`: Phase 71, when done.
-
-**Verification** (headless Chrome, plus a real Safari and Firefox if available)
-
-- Settings and Pause: the button shows `FULLSCREEN OFF`, enters fullscreen on click and tap, shows `ON`; leaving with the browser's Esc flips the label with no click; the layout matches both mockups at 1920x1080, 1280x800 and 640x480.
-- With the Fullscreen API disabled (or iPhone Safari), and in the Capacitor builds, the button is absent and the menus match the mobile mockups.
-- Pause overlay: entering and leaving fullscreen in a running level keeps it paused, the canvas and the menu background resize with no CRT artifacts, and the game resumes normally.
-- Controller: the button can be selected and pressed; on the web a failed request leaves `OFF` and nothing breaks.
-- `npm run build`, `npm run build:demo`, `npm run cap:sync` unchanged otherwise.
-
----
-
 ### Phase D6 — Fullscreen toggle on desktop
 
 **Goal**

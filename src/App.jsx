@@ -17,6 +17,7 @@ import MenuBackground from './components/MenuBackground.jsx'
 import { startMenuNavigation } from './input/menuNavigation.js'
 import { onBackButton, exitApp } from './native.js'
 import { isDesktop, quitDesktop } from './desktop.js'
+import { isFullscreen, onFullscreenChange, toggleFullscreen } from './fullscreen.js'
 
 const SCREENS = Object.freeze({
   INTRO: 'intro',
@@ -54,6 +55,9 @@ export default function App () {
   const [musicVolume, setMusicVolume] = useState(soundManager.getMusicVolume)
   const [sfxVolume, setSfxVolume] = useState(soundManager.getSfxVolume)
   const [oldTv, setOldTvState] = useState(getOldTv)
+  // The real state of the page, which the browser can change by itself (Esc, F11)
+  const [fullscreen, setFullscreen] = useState(isFullscreen)
+  useEffect(() => onFullscreenChange(setFullscreen), [])
   // The Main Menu logo's box, measured in the layout, for the menu scene that draws it
   const [logoRect, setLogoRect] = useState(null)
 
@@ -190,9 +194,11 @@ export default function App () {
     musicVolume,
     sfxVolume,
     oldTv,
+    fullscreen,
     onMusicVolumeChange: changeMusicVolume,
     onSfxVolumeChange: changeSfxVolume,
-    onOldTvToggle: toggleOldTv
+    onOldTvToggle: toggleOldTv,
+    onFullscreenToggle: toggleFullscreen
   }
 
   // `score` isn't reset: only the result screens show it and endLevel always sets it first.

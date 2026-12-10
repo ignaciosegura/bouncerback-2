@@ -143,6 +143,7 @@ root/
     ├── App.jsx                     # React top-level router / screen switcher
     ├── main.jsx                    # React entry point
     ├── demo.js                     # `isDemo`: whether this is the web demo build (`vite --mode demo`), and the full game's address
+    ├── fullscreen.js               # Fullscreen API for the web build (Phase 71): `canToggleFullscreen()`, `isFullscreen()`, `toggleFullscreen()`, `onFullscreenChange()`; hidden in the native apps
     ├── desktop.js                  # Desktop (Electron) builds: `isDesktop` and `quitDesktop()` through the preload bridge; no-ops elsewhere
     └── index.css                   # Global styles & mobile safe-area setup
 └── project-files/                  # non-code files for asset building (project files). Affinity, Ableton Live project files, 
