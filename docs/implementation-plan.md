@@ -45,6 +45,40 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
+### Phase 72 — CAPACITY on the Game Over and You Win! screens
+
+**Goal**
+
+Bring the level's score ceiling back to the result screens as **CAPACITY**: the score as a percentage of that ceiling, in place of the hidden MAX (GAME OVER and YOU WIN! mockups: a third row under SCORE and HI-SCORE, for example `0.6%`).
+
+**Behavior**
+
+- Capacity = score / level's max score × 100, floored to one decimal and capped at 100, followed by `%`.
+- Always one decimal digit: `0.0%`, `37.0%`, `100.0%`.
+- The score ceiling is `maxScore()` as it is today. It is an estimate that play can beat (hold points, atoms the player creates where time runs backwards), so the cap matters.
+- Shown on both screens, in every build (web, demo, mobile, desktop). Nothing new is saved.
+
+**Implementation**
+
+- `src/game/maxScore.js`: a new pure function, `capacity(score, max)`, returning the text (`Math.floor(score * 1000 / max)`, capped at 1000, then divided by 10 with one decimal). Multiplying before dividing keeps exact values from being floored a tenth too low: scores are whole numbers. Update the header comment (MAX → CAPACITY).
+- `src/screens/ResultScreen.jsx`: remove `SHOW_MAX_SCORE` and show the CAPACITY row from `capacity(score, maxScore)`. `App.jsx` already passes `maxScore`.
+- `src/game/levelLoader.js`: update the comment on `maxScore`.
+- `src/index.css`: no change expected (the margins and row gap date from when the screen had three rows). Check it against the mockups.
+
+**Docs**
+
+- `docs/navigation.md`: "Max" → "Capacity" on both result screens, with what it means.
+- `docs/level-difficulty-table.md` ("Max score"): the game shows the ceiling only as CAPACITY; drop the text about MAX being hidden. The table itself doesn't change.
+- `docs/project-structure.md`: the `maxScore.js` line.
+- `docs/design-decisions.md`: why a percentage instead of the raw ceiling (players found MAX confusing), and the floor, cap and one-decimal rules.
+- `docs/implementation-status.md`: Phase 72, when done.
+
+**Verification**
+
+- `capacity()` at its edges: 0 → `0.0%`; just under the ceiling → `99.9%`; the ceiling and above → `100.0%`; an exact tenth is not floored down.
+- Game Over and You Win! at 1920x1080 against the mockups, and at 844x390 and 640x480.
+- The demo's You Win! screen after level 4 (FULL GAME adds a third button): the extra row still fits.
+
 ### Phase D1 — Desktop test build for the Steam Deck
 
 **Goal**
