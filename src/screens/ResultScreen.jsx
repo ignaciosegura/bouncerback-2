@@ -2,10 +2,7 @@ import Screen from '../components/Screen.jsx'
 import Menu from '../components/Menu.jsx'
 import Button from '../components/Button.jsx'
 import TextBox from '../components/TextBox.jsx'
-
-// MAX (the level's score ceiling) is hidden for now: some players found it confusing.
-// Set to true to show it again; the score ceiling is still calculated and passed in.
-const SHOW_MAX_SCORE = false
+import { capacity } from '../game/maxScore.js'
 
 // Shared layout of the Game Over and You Win! screens. `children`: extra buttons, above the usual two
 export default function ResultScreen ({ title, score, hiScore, maxScore, onTryAgain, onMainMenu, children }) {
@@ -17,12 +14,8 @@ export default function ResultScreen ({ title, score, hiScore, maxScore, onTryAg
         <dd>{score}</dd>
         <dt>HI-SCORE</dt>
         <dd>{hiScore}</dd>
-        {SHOW_MAX_SCORE && (
-          <>
-            <dt>MAX</dt>
-            <dd>{maxScore}</dd>
-          </>
-        )}
+        <dt>CAPACITY</dt>
+        <dd>{capacity(score, maxScore)}</dd>
       </dl>
       <Menu>
         {children}

@@ -128,7 +128,7 @@ function loadLevel (data, number) {
     tier: data.tier,
     soundTrack: data.soundTrack,
     lives: data.lives,
-    // Score ceiling shown as MAX on the result screens (an estimate: see maxScore.js)
+    // Score ceiling behind CAPACITY on the result screens (an estimate: see maxScore.js)
     maxScore: maxScore(data, number),
     timeGoesBackwards: data.timeGoesBackwards ?? false,
     ringCollapse: data.ringCollapse ?? false,

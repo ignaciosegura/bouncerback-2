@@ -842,6 +842,35 @@ A `FULLSCREEN ON` / `FULLSCREEN OFF` button below OLD TV on the Settings screen 
 
 ---
 
+### Phase 72 — CAPACITY on the Game Over and You Win! screens
+
+**Goal**
+
+Bring the level's score ceiling back to the result screens as **CAPACITY**: the score as a percentage of that ceiling, in place of the hidden MAX (GAME OVER and YOU WIN! mockups: a third row under SCORE and HI-SCORE, for example `0.6%`).
+
+**Behavior**
+
+- Capacity = score / level's max score × 100, floored to one decimal and capped at 100, followed by `%`.
+- Always one decimal digit: `0.0%`, `37.0%`, `100.0%`.
+- The score ceiling is `maxScore()` as it is today. It is an estimate that play can beat (hold points, atoms the player creates where time runs backwards), so the cap matters.
+- Shown on both screens, in every build (web, demo, mobile, desktop). Nothing new is saved.
+
+**Implementation**
+
+- `src/game/maxScore.js`: a new pure function, `capacity(score, max)`, returning the text (`Math.floor(score * 1000 / max)`, capped at 1000, then divided by 10 with one decimal). Multiplying before dividing keeps exact values from being floored a tenth too low: scores are whole numbers. Update the header comment (MAX → CAPACITY).
+- `src/screens/ResultScreen.jsx`: remove `SHOW_MAX_SCORE` and show the CAPACITY row from `capacity(score, maxScore)`. `App.jsx` already passes `maxScore`.
+- `src/game/levelLoader.js`: update the comment on `maxScore`.
+- `src/index.css`: no change expected (the margins and row gap date from when the screen had three rows). Check it against the mockups.
+
+**Docs**
+
+- `docs/navigation.md`: "Max" → "Capacity" on both result screens, with what it means.
+- `docs/level-difficulty-table.md` ("Max score"): the game shows the ceiling only as CAPACITY; drop the text about MAX being hidden. The table itself doesn't change.
+- `docs/project-structure.md`: the `maxScore.js` line.
+- `docs/design-decisions.md`: why a percentage instead of the raw ceiling (players found MAX confusing), and the floor, cap and one-decimal rules.
+- `docs/implementation-status.md`: Phase 72, when done.
+
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -933,3 +962,5 @@ A `FULLSCREEN ON` / `FULLSCREEN OFF` button below OLD TV on the Settings screen 
 - FULLSCREEN button (Phase 71): Settings and Pause overlay at 1920x1080: `FULLSCREEN OFF` turns to `ON` on a click and the page goes fullscreen; leaving with `document.exitFullscreen()` flips the label with no click. The Settings buttons are at 238, 372, 506, 640 and 774px (first and BACK match the mockups to within about 6px).
 - FULLSCREEN button (Phase 71): With the API disabled the button is gone and the other slots stay at 238, 372, 506 and 774px. Checked at 1920x1080, 844x390 and 640x480.
 - FULLSCREEN button (Phase 71): Pause overlay in level 1: toggling fullscreen keeps the game paused, TIME stays visible above the panel, and RESUME works. Not checked: a real controller, Safari and Firefox, the Capacitor builds.
+- CAPACITY (Phase 72): `capacity()` gives `0.0%` for 0, `99.9%` just under the ceiling, `100.0%` at and above it, and exact tenths aren't floored down. `npm run lint` and `npm run build` pass.
+- CAPACITY (Phase 72): Game Over and You Win! in headless Chrome at 1920x1080, 844x390 and 640x480, and the demo's You Win! after level 4 with FULL GAME: everything fits. The buttons match the mockups; the score rows are 56px apart, against about 44px in the mockups (`row-gap` unchanged). The screens were opened directly, not reached by playing a level.

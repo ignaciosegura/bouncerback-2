@@ -1,4 +1,4 @@
-// The level's score ceiling, shown as MAX on the Game Over and You Win! screens and in the level
+// The level's score ceiling, behind CAPACITY on the Game Over and You Win! screens and in the level
 // difficulty table (scripts/level-difficulty-table.js). Plain functions, no PixiJS.
 // The assumptions behind it: "Max score" in docs/level-difficulty-table.md
 import { CORE_COLLAPSE_SETTLE_TIME, MAX_CHARGE, SUPERCHARGED_CHARGE, SUPERCHARGED_SPEED_FACTOR } from './entities/Atom.js'
@@ -97,4 +97,14 @@ export function maxScore (data, level) {
     score += points + (backwards ? 0 : containmentPoints(level, charge))
   }
   return score + timeBonus(level, Math.round(durationSeconds * 10)) + livesBonus(level, data.lives, data.lives)
+}
+
+/**
+ * The score as a percentage of the score ceiling `max`, floored to one decimal and capped at 100
+ * (the ceiling is an estimate that play can beat). For example, `37.0%`.
+ */
+export function capacity (score, max) {
+  // Multiply first: scores are whole numbers, so an exact tenth is never floored one too low
+  const tenths = Math.min(1000, Math.floor(score * 1000 / max))
+  return `${(tenths / 10).toFixed(1)}%`
 }

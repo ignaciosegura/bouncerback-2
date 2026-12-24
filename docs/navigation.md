@@ -50,13 +50,13 @@ Every change from one screen to another plays the screen transition (see "Screen
 - **Game Over Screen** *(replaces the Game Screen when the player runs out of lives)*
   - Score
   - Hi-Score
-  - Max (the level's score ceiling, see "Max score" in `docs/level-difficulty-table.md`)
+  - Capacity (the score as a percentage of the level's score ceiling, floored to one decimal and at most 100%, for example `37.0%`; see "Max score" in `docs/level-difficulty-table.md`)
   - Try Again Button (restarts the same level from scratch: score reset to 0, lives reset to the level file's value)
   - Main Menu Button
 - **You Win! Screen** *(replaces the Game Screen after the core collapse takes the remaining atoms)*
   - Score
   - Hi-Score
-  - Max (the level's score ceiling, see "Max score" in `docs/level-difficulty-table.md`)
+  - Capacity (the score as a percentage of the level's score ceiling, floored to one decimal and at most 100%, for example `37.0%`; see "Max score" in `docs/level-difficulty-table.md`)
   - Full Game Button (web demo only, after its last level: opens the full game's itch.io page in a new tab)
   - Try Again Button (restarts the same level from scratch: score reset to 0, lives reset to the level file's value)
   - Main Menu Button
