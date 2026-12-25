@@ -45,6 +45,54 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 
 ## Pending Phases
 
+### Phase 73 — Supercharged atom: later, and worth an extra life
+
+**Goal**
+
+Two rule changes to the `supercharged atom` mechanic (levels 7 to 9):
+
+1. It is generated when three quarters of the level's time have been consumed, instead of half.
+2. Capturing it gives the player one extra life.
+
+**Choices**
+
+- **The life comes with the capture itself**, when the input is released (`captureAtom`), not when a hold starts. A hold cancelled by a pause still captures on resume, so it gives the life too. If the core collapse or the last life lost ends the hold, there is no capture and no life.
+- **No maximum:** the player can end up with more lives than the level's starting `lives` (e.g. 5 in a level of 4). It can only happen once per level, since there is one supercharged atom per level.
+- **The extra life counts in the lives bonus** like any other life left (`livesBonus` doesn't change). Containing the atom still scores more than capturing it, so the player chooses between points and safety. With the current formulas, containing pays 10000 × level, and capturing pays 2000 × level plus 1000 × level for the life, not counting bounces and hold points.
+- **Feedback:** the HUD shows one more life, and if the player was on the last one the background goes back from dark red to black with its usual 0.5 s transition. No new sound or animation: the usual capture sound and burst play.
+- **CAPACITY:** the score ceiling still assumes the supercharged atom is contained, so it doesn't count the extra life. It drops about 1.5% in levels 7 to 9, because the atom has less time to bounce.
+- **Levels where time runs backwards:** none uses this mechanic, and the lives shown there count up, so an extra life would need its own rule. Out of scope.
+
+**Implementation**
+
+- `src/game/entities/Atom.js`: new constant `SUPERCHARGED_SPAWN_POINT` (0.75, the share of the level's time consumed when the atom is generated), next to the other `SUPERCHARGED_*` constants. The only place that holds it.
+- `src/game/GameEngine.js`:
+  - `updatePlaying`: the spawn check uses `SUPERCHARGED_SPAWN_POINT` instead of the hard-coded half (`timerTenths / 20`). Update the "halfway" comment on `superchargedSpawned`.
+  - `captureAtom`: if `atom.supercharged`, call a new `gainLife()`, which adds one to `this.lives`, emits `onLivesChange` and calls `fadeBackgroundTo(this.backgroundTarget())`. Every capture (tap, controller, hold release, resume after a pause) already goes through `captureAtom`.
+- `src/game/maxScore.js`: the supercharged atom's start time uses the same constant instead of `durationSeconds / 2`, and its comment is updated.
+- No change needed in `HUD.jsx` (it draws as many lives as it receives), `scoring.js`, the level schema or the level loader.
+- `src/levels/level7.json`: add a third line to the tip: "Capture it to get an extra life." (the first two lines stay). Then run `npm run validate:levels`.
+- Docs:
+  - `docs/game-rules.md`: the mechanics table, "Supercharged atom" (when it appears, the extra life), "Lives" (how one is gained) and "Score" (the lives bonus can include it).
+  - `docs/graphical-specs.md`: "supercharged atom" (when it appears) and the one-life background (it goes back to black when a life is gained).
+  - `docs/audio-map.md`: when `launch_super` plays.
+  - `docs/level-difficulty-table.md`: when the atom appears in the maximum score. Regenerate the table with `npm run level:table`.
+  - `docs/design-decisions.md`: the choices above, under "Gameplay".
+  - `docs/game-instructions.md`: no change (it doesn't mention the supercharged atom).
+
+**Verification**
+
+- `npm run lint`, `npm run validate:levels` and `npm run build` pass.
+- Levels 7, 8 and 9: the supercharged atom appears once, with a quarter of the timer left, and not at the halfway point. Pausing doesn't change the moment. TRY AGAIN generates it again.
+- Capturing it adds exactly one life to the HUD, with the mouse, touch and a controller, and also when a pause cancels the hold (the life comes on resume). Capturing any other atom adds none.
+- With no life lost, the HUD shows one more than the starting lives, and its layout holds.
+- On the last life, capturing it turns the background black; losing a life again turns it dark red.
+- If it escapes, it costs a life as before. If it is held or still in the ring when the timer runs out, it scores the containment points and gives no life.
+- Winning after the capture pays the lives bonus with the extra life included. TRY AGAIN starts with the level's own lives.
+- The level table's maximum scores drop only in levels 7 to 9. Levels 1 to 6 play as before.
+
+---
+
 ### Phase D1 — Desktop test build for the Steam Deck
 
 **Goal**
