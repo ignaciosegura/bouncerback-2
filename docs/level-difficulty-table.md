@@ -42,7 +42,7 @@ Assumptions:
 * The first bounce of an atom is one atom travel after its spawn, and then it comes back to the ring once per round trip (two atom travels). It is bounced every time.
 * With `atom capture`, each bounce adds a charge, up to `MAX_CHARGE`. Without it the charge stays at 1.
 * No atom is captured: containing an atom at the end scores more than capturing it. No lives are lost. `charged atom hold` points are left out (see below).
-* With `supercharged atom`, one more atom appears at half the level's time, with a fixed charge of `SUPERCHARGED_CHARGE`, and travels `SUPERCHARGED_SPEED_FACTOR` times faster.
+* With `supercharged atom`, one more atom appears when `SUPERCHARGED_SPAWN_POINT` of the level's time has been consumed, with a fixed charge of `SUPERCHARGED_CHARGE`, and travels `SUPERCHARGED_SPEED_FACTOR` times faster.
 * In a level where time runs backwards (`timeGoesBackwards`, see "Time runs backwards" in `docs/game-rules.md`), the atoms work the other way, as the game plays them (`src/game/timeBackwards.js`):
   * The core emits nothing once the time left is under the cutoff (`cutoffSeconds`), and nothing at all when `CORE_EMITS_ATOMS` is off (`src/game/timeBackwardsSettings.js`).
   * Each emitted atom starts at the highest charge the game can give it for the time left (`startChargeLimit`), loses one per bounce and is gone when it crosses the center at charge 1. So it pays no containment points: the arena is empty at the end.

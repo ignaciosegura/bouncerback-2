@@ -8,9 +8,12 @@ import AtomPulse from './AtomPulse.js'
 export const ATOM_RADIUS = 20
 export const MAX_CHARGE = 10
 export const CAPTURE_MIN_CHARGE = 3
-// The supercharged atom (supercharged atom mechanic): double the speed, double the maximum charge
+// The supercharged atom (supercharged atom mechanic): double the speed, double the maximum charge,
+// generated late in the level
 export const SUPERCHARGED_SPEED_FACTOR = 2
 export const SUPERCHARGED_CHARGE = 20
+// Share of the level's time consumed when it is generated
+export const SUPERCHARGED_SPAWN_POINT = 0.75
 // Seconds the atoms take to settle at the start of the core collapse, before the core collapses
 // with them (the whole collapse is CORE_COLLAPSE_TIME, in GameEngine.js)
 export const CORE_COLLAPSE_SETTLE_TIME = 1.85

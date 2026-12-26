@@ -1,7 +1,7 @@
 // The level's score ceiling, behind CAPACITY on the Game Over and You Win! screens and in the level
 // difficulty table (scripts/level-difficulty-table.js). Plain functions, no PixiJS.
 // The assumptions behind it: "Max score" in docs/level-difficulty-table.md
-import { CORE_COLLAPSE_SETTLE_TIME, MAX_CHARGE, SUPERCHARGED_CHARGE, SUPERCHARGED_SPEED_FACTOR } from './entities/Atom.js'
+import { CORE_COLLAPSE_SETTLE_TIME, MAX_CHARGE, SUPERCHARGED_CHARGE, SUPERCHARGED_SPAWN_POINT, SUPERCHARGED_SPEED_FACTOR } from './entities/Atom.js'
 import { ADDITIONAL_MECHANICS } from './additionalMechanics.js'
 import { bouncePoints, containmentPoints, timeBonus, livesBonus } from './scoring.js'
 import { TIME_BACKWARDS_SETTINGS } from './timeBackwardsSettings.js'
@@ -90,10 +90,10 @@ export function maxScore (data, level) {
     ? backwardsScore(level, durationSeconds, travel, spawns, secondsPerBeat)
     : forwardScore(level, durationSeconds, travel, spawns, mechanics.includes(ADDITIONAL_MECHANICS.ATOM_CAPTURE))
   if (mechanics.includes(ADDITIONAL_MECHANICS.SUPERCHARGED_ATOM)) {
-    // Appears at half the timer, faster, with a fixed charge. Where time goes backwards it is
+    // Appears late in the level, faster, with a fixed charge. Where time goes backwards it is
     // never contained: the level ends with an empty arena
     const travelSuper = travel / SUPERCHARGED_SPEED_FACTOR
-    const { points, charge } = bounceRun(level, durationSeconds, travelSuper, durationSeconds / 2, { charge: SUPERCHARGED_CHARGE })
+    const { points, charge } = bounceRun(level, durationSeconds, travelSuper, durationSeconds * SUPERCHARGED_SPAWN_POINT, { charge: SUPERCHARGED_CHARGE })
     score += points + (backwards ? 0 : containmentPoints(level, charge))
   }
   return score + timeBonus(level, Math.round(durationSeconds * 10)) + livesBonus(level, data.lives, data.lives)

@@ -11,7 +11,7 @@ Every other mechanic is an additional one, and the player can't switch it off. E
 | Name | What it does | Status |
 | :--- | :--- | :--- |
 | `atom capture` | Atoms get charged on every bounce and can be captured (see "Atom capture") | Defined |
-| `supercharged atom` | Halfway through the level, an additional atom is generated that travels at double the speed of all other atoms in that level and it already has twenty charges | Defined |
+| `supercharged atom` | Late in the level, an additional atom is generated that travels at double the speed of all other atoms in that level and it already has twenty charges. Capturing it gives an extra life | Defined |
 | `charged atom hold` | The atoms that can be captured can also be held. Pressing a capture button holds the atom, which scores at a rate per second (higher with the level and the atom's charge) while the button stays pressed, and it is captured as usual upon release (see "Charged atom hold") | Defined |
 
 The names live in one constant in the code (an enum), and the level file schema lists the same names.
@@ -90,9 +90,10 @@ Destroying atoms is optional, the player can keep bouncing them for extra points
 
 This section applies only to levels that include the `supercharged atom` additional mechanic (see "Additional game mechanics"). It doesn't depend on `atom capture`, but what the charges do does (see below).
 
-* **One extra atom, halfway.** When half of the level's time has elapsed (half of the timer's initial value, counted in game time, so pauses don't count), one additional atom is generated, once per level. It is separate from the core's regular emission (it doesn't replace or delay any of its atoms) and it plays its own launch sound (`launch_super`) instead of the regular `launch`, never both (see `audio-map.md`). TRY AGAIN starts the level again, so it is generated again at the halfway point.
+* **One extra atom, late in the level.** When a set share of the level's time has been consumed (a share of the timer's initial value, counted in game time, so pauses don't count; `SUPERCHARGED_SPAWN_POINT` in `src/game/entities/Atom.js`, the only place that holds it; for example, 0.75 is when three quarters are gone), one additional atom is generated, once per level. It is separate from the core's regular emission (it doesn't replace or delay any of its atoms) and it plays its own launch sound (`launch_super`) instead of the regular `launch`, never both (see `audio-map.md`). TRY AGAIN starts the level again, so it is generated again at the same point.
 * **Double speed.** It travels at double the speed of all other atoms in the level (the level's speed from the level settings file; the factor is `SUPERCHARGED_SPEED_FACTOR` in `src/game/entities/Atom.js`, the only place that holds it). Every other atom keeps the level's speed. The atom's own speed applies to everything it does: travelling, escaping, the last life zoom and the core collapse. Since it is faster, the time it spends crossing the core (the capture window) is shorter.
 * **Twenty charges from the start.** It is generated with twenty charges, double the ten limit of the other atoms (see "Atom capture"; the value is `SUPERCHARGED_CHARGE` in `src/game/entities/Atom.js`, the only place that holds it), and it never gains or loses any: its charge value is always 20. In the score, every bounce scores 10 points * level * 20, a capture 100 points * level * 20, and, if it is still inside the ring when the core collapses, 500 points * level * 20 (see "Score").
+* **Capturing it gives an extra life.** The life is added at the capture itself (when the input is released, also when a hold cancelled by a pause captures on resume), so a hold ended by the core collapse or the last life lost gives none. There is no maximum: the player can have more lives than the level's `lives` value. Without `atom capture` it can't be captured, so there is no extra life.
 * **Otherwise a normal atom.** Paddles bounce it back, and it costs a life if it escapes. In levels with `atom capture` it can be captured as soon as it crosses the core, and, with `charged atom hold`, held (see "Atom capture" and "Charged atom hold").
 * **Without `atom capture`.** Its twenty charges still count for the score, but charges do nothing else without that mechanic: the atom can't be captured or held, and it doesn't pulse.
 
@@ -118,6 +119,8 @@ The game can also be played with a game controller, alongside mouse and touch: e
 # Lives
 
 The player loses a live every time an atom escapes the containment ring. 
+
+The only way to gain one is capturing the supercharged atom (see "Supercharged atom").
 
 In a level where time runs backwards, the player sees the count go up instead: see "Time runs backwards".
 
@@ -145,7 +148,7 @@ The player will get:
 * 500 points * level * atom charge value for every atom contained at the end of the level, when the core collapse takes all remaining atoms.
 
 Without `atom capture`, the charge value of every atom is always 1, so those two formulas become 10 points * level per bounce and 500 points * level per contained atom.
-* 1000 points * level * (remaining lives + max(0, 4 − the level's starting lives)). Levels with fewer than 4 lives get the difference as extra lives, so keeping every life is never worth less than 4 lives; for example, a level with 3 lives pays 4 × 500 × level with all 3 left, and 3 × 500 × level with 2 left. The 4 is `LIVES_BONUS_MIN_FULL` in `src/game/scoring.js`.
+* 1000 points * level * (remaining lives + max(0, 4 − the level's starting lives)). Remaining lives include the one gained from the supercharged atom. Levels with fewer than 4 lives get the difference as extra lives, so keeping every life is never worth less than 4 lives; for example, a level with 3 lives pays 4 × 500 × level with all 3 left, and 3 × 500 × level with 2 left. The 4 is `LIVES_BONUS_MIN_FULL` in `src/game/scoring.js`.
 * Additional time bonus after the core collapse has taken all remaining atoms (the player needs to pass the level): 1 point * level for every 0.1 seconds of the level's total duration. In other words, the level's initial timer value (in tenths of a second) * level. For example, a 2-minute level 3 gives 1200 * 3 = 3600 points.
  
 # Level unlocking

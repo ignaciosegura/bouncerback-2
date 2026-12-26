@@ -13,7 +13,7 @@ import { easeInOutQuad, easeInQuad, easeOutQuad } from './easing.js'
 import { clamp } from '../utils/math.js'
 import ContainmentRing, { RING_RADIUS } from './entities/ContainmentRing.js'
 import AtomEmitter, { CORE_RADIUS } from './entities/AtomEmitter.js'
-import Atom, { ATOM_RADIUS, ATOM_STATE, CAPTURE_MIN_CHARGE, CORE_COLLAPSE_SETTLE_TIME, CREATE_TIME } from './entities/Atom.js'
+import Atom, { ATOM_RADIUS, ATOM_STATE, CAPTURE_MIN_CHARGE, CORE_COLLAPSE_SETTLE_TIME, CREATE_TIME, SUPERCHARGED_SPAWN_POINT } from './entities/Atom.js'
 import CaptureCircle from './entities/CaptureCircle.js'
 import Paddle, { PADDLE_THICKNESS } from './entities/Paddle.js'
 import { BUTTONS, GamepadReader } from '../input/gamepad.js'
@@ -127,7 +127,7 @@ export default class GameEngine {
     this.lastBeat = -1 // last beat of the music on which capturable atoms pulsed
     this.atomSpeed = CONTACT_DISTANCE * level.atomSpeed
     this.travelTime = 1 / level.atomSpeed // seconds from the core to the paddles
-    this.superchargedSpawned = false // the supercharged atom is generated once, halfway
+    this.superchargedSpawned = false // the supercharged atom is generated once
     this.initialCharges = [] // time goes backwards: the charges of the atoms the level starts with
     // Camera for the last life zoom. `offset` is the share of the focus point's normal offset from
     // the screen center still left (1: centered layout, 0: the focus is at the center)
@@ -739,7 +739,7 @@ export default class GameEngine {
     }
     // Past the cutoff the player can't create atoms: a held one is launched
     if (this.held?.created && this.pastCutoff(timeLeft)) this.releaseHold(this.held.input)
-    if (this.level.superchargedAtom && !this.superchargedSpawned && this.time >= this.level.timerTenths / 20) {
+    if (this.level.superchargedAtom && !this.superchargedSpawned && this.time >= this.level.timerTenths / 10 * SUPERCHARGED_SPAWN_POINT) {
       this.superchargedSpawned = true
       this.spawnAtom(true)
     }
@@ -983,6 +983,14 @@ export default class GameEngine {
     atom.startCapture()
     this.startCaptureCircle(atom.color)
     this.playSfx('capture')
+    if (atom.supercharged) this.gainLife()
+  }
+
+  // Capturing the supercharged atom gives a life, with no maximum
+  gainLife () {
+    this.lives++
+    this.emit('onLivesChange', this.lives)
+    this.fadeBackgroundTo(this.backgroundTarget())
   }
 
   // Charged atom hold
