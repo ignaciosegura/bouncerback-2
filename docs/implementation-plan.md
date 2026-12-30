@@ -59,6 +59,8 @@ When a phase is done, set its issues to "Fixed (Phase N)" in the report's summar
 
 ### Phase 74 — Interrupted input (RT1-01, RT1-02)
 
+**Progress:** the touch part (RT1-01) is done: `GameEngine.onPointerCancel()`, with its docs in `game-rules.md` ("Paddles", "Charged atom hold") and `design-decisions.md` ("Gameplay"), verified with the automated Chrome run below. The controller part (RT1-02) is pending, and its two proposed choices still need confirming. The shared `cancelInput()` below is still to be extracted from `onPointerCancel()` when the controller part is done.
+
 **Goal**
 
 An input that ends without a release (a touch the system cancels, a controller that disconnects or is replaced) never leaves a paddle, the core or a hold stuck. A controller that disconnects during play pauses the game.

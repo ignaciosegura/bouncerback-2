@@ -18,7 +18,7 @@ The fixes are planned in `docs/implementation-plan.md` (Phases 74–82 and D7). 
 
 | ID | Severity | Area | Issue | Planned in | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| RT1-01 | High | Input | Cancelled touches leave paddles, the core and holds stuck | Phase 74 | Open |
+| RT1-01 | High | Input | Cancelled touches leave paddles, the core and holds stuck | Phase 74 | Fixed (Phase 74) |
 | RT1-02 | High | Input | An unplugged or switched controller leaves its buttons stuck | Phase 74 | Open |
 | RT1-03 | High | Rendering | If WebGL can't start, the player is trapped on the Game screen | Phase 75 | Open |
 | RT1-04 | High | Saved data | The Konami Code's reset erases a player's real progress | Phase 76 | Open |

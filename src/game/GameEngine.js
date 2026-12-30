@@ -211,6 +211,7 @@ export default class GameEngine {
     this.destroyed = true
     if (!this.mounted) return
     this.mounted = false
+    window.removeEventListener('pointercancel', this.onPointerCancel, true)
     window.removeEventListener('keydown', this.onKeyDown)
     window.removeEventListener('keyup', this.onKeyUp)
     window.removeEventListener('blur', this.onAutoPause)
@@ -373,6 +374,10 @@ export default class GameEngine {
     stage.on('globalpointermove', this.onPointerMove)
     stage.on('pointerup', this.onPointerUp)
     stage.on('pointerupoutside', this.onPointerUp)
+    // PixiJS v8 doesn't forward pointercancel where the browser has pointer events. Native, on the
+    // window and in the capture phase like PixiJS's own pointerup: the native pointerId is the one
+    // its events carry
+    window.addEventListener('pointercancel', this.onPointerCancel, true)
     window.addEventListener('keydown', this.onKeyDown)
     window.addEventListener('keyup', this.onKeyUp)
     // Auto-pause while the player is away (another tab, window or app)
@@ -495,6 +500,21 @@ export default class GameEngine {
     }
     if (this.releaseHold(`pointer:${event.pointerId}`)) return
     this.setPaddle(event.pointerId)
+  }
+
+  // The system took the touch (an edge swipe, the notification shade, palm rejection…): it isn't a
+  // release. Its paddle isn't set, a pending capture or continue doesn't fire, and a hold ends as
+  // a pause ends it, with its capture
+  onPointerCancel = (event) => {
+    const input = `pointer:${event.pointerId}`
+    this.continuePresses.delete(input)
+    this.coreInputs.delete(input)
+    this.corePresses.delete(event.pointerId)
+    this.releaseHold(input)
+    if (this.draggedPaddles.has(event.pointerId)) {
+      this.releaseDraggedPaddle(event.pointerId)
+      this.updatePaddleWarnings()
+    }
   }
 
   // Controller: a stick pushed past its engage threshold drags a paddle, released it sets it

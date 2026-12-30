@@ -78,6 +78,8 @@ The paddle's lifetime (the `paddles.duration` value in the level file) starts co
 
 While the player is placing a new paddle and the paddle count means an existing paddle will disappear when the new one is set ("first in, first out"), that paddle turns red, so its removal doesn't come as a surprise (see "Visual feedback" in `graphical-specs.md`).
 
+A touch the system takes away before it is lifted (an edge swipe or the home gesture, pulling down the notification shade, a call banner, palm rejection) is cancelled, not released: the paddle it was dragging isn't set, and its outline disappears. The same touch on the core doesn't capture (see "Atom capture"), and a hold it started ends with its capture (see "Charged atom hold").
+
 ## Atom capture
 
 This section applies only to levels that include the `atom capture` additional mechanic (see "Additional game mechanics"). Without it, atoms don't get a charge when they bounce back: they keep their initial charge of 1 for as long as they live, they never change color, and they can't be captured (a tap on the core or a controller capture button does nothing). They are still bounced back, and still score points for bouncing and for being contained (see "Score").
@@ -108,6 +110,7 @@ With it, the press matters too. Pressing a capture input (a click or touch on th
 * **Release.** Releasing the input captures the atom it held, exactly as a capture does without the mechanic: the capture points (see "Score"), the pull-in animation, the capture burst and the `capture` sound. The hold loop fades out. The points scored while holding are on top of them.
 * **One atom at a time.** Only one atom can be held at once, and only one is captured at a time. The input that holds it (a pointer or a capture button) is the only one whose release captures it. While an atom is held, pressing any other input holds nothing: a click or touch places a paddle, and a controller capture button does nothing, and neither captures anything on release. Once the atom is captured, the next press can hold another.
 * **A press that holds nothing.** If no capturable atom is crossing the core when the input is pressed, nothing is held. A click or touch places a paddle, as always. A controller capture button does nothing, and its release captures nothing either, even if an atom is crossing the core by then: only a press that held an atom can capture it. (This is different from levels without the mechanic, where the release captures whatever is in the core.)
+* **Cancelled touch.** A touch holding the atom that the system cancels (see "Paddles") ends the hold as a release does: the atom is captured and the hold's points are paid. In the time-backwards level the created atom is launched.
 * **Pause.** Pausing cancels the hold. The held atom is captured as soon as the game resumes, so it never stays held for good. The hold sound stops when the hold is cancelled.
 * **End of the level.** If the timer runs out while an atom is held, the core collapse takes it like any other atom still inside the ring, and it scores the containment points (see "Score"). Its input's release then does nothing. The hold sound stops.
 * **Last life lost.** If the last life is lost while an atom is held, everything freezes as usual (see "Lives"), and the release does nothing. The hold sound stops.
