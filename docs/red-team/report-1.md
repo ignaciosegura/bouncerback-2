@@ -28,7 +28,7 @@ The fixes are planned in `docs/implementation-plan.md` (Phases 74–82 and D7). 
 | RT1-08 | Medium | Performance | During holds, every frame re-renders the whole React tree and reads `localStorage` | Phase 79 | Open |
 | RT1-09 | Medium | Navigation | Two waits with no way out: screen transitions and the end-of-level picture | Phase 80 | Open |
 | RT1-10 | Medium | Deploy | The FTP deploy doesn't check the server's certificate, and breaks the live site while it runs | — | Deferred (plan's \"Deferred Issues\") |
-| RT1-11 | Low | Desktop | DevTools shortcut in release builds, no single-instance lock, no recovery from a renderer crash | Phase D7 | Open |
+| RT1-11 | Low | Desktop | DevTools shortcut in release builds, no single-instance lock, no recovery from a renderer crash | Phase D7 | Fixed (Phase D7) |
 | RT1-12 | Low | Audio | Sound-effect listeners pile up; looping voices drop out of the bookkeeping | Phase 81 | Open |
 | RT1-13 | Low | Tooling | No automated tests | — | Deferred (plan's "Deferred Issues") |
 | RT1-14 | Low | Rendering | No React error boundary: any render error leaves a blank screen | Phase 75 | Open |

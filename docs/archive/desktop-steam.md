@@ -235,3 +235,25 @@ Out of scope: code signing, an installer, CI, Steamworks, Windows on ARM, and te
 - `npm run desktop:build:linux`, `npm run desktop:start`, the web build (`npm run build`) and the mobile builds (`npm run cap:sync`) are unchanged.
 - In CrossOver: the steps in "Running it in CrossOver" work, and every item in "Feedback to collect" has an answer written into `docs/desktop-build.md`.
 - `npm run lint` passes.
+
+### Phase D7 — Desktop release hardening (RT1-11)
+
+**Goal**
+
+The desktop build closes the three loose ends found by `docs/red-team/report-1.md` before the Steam release: DevTools open to every player, a second copy of the game running on the same saved data, and a black window with no way out when the page crashes.
+
+**Choices** (confirmed with the user)
+
+- **DevTools only in unpackaged runs** (`npm run desktop:start`, `!app.isPackaged`). Packaged builds, test builds included, never open them. *(Proposed and rejected: a `--devtools` launch option for packaged builds.)*
+- **One copy at a time:** a second launch quits at once and brings the first window to the front (`app.requestSingleInstanceLock()`, `second-instance`).
+- **A crashed page quits the game** (the saved data is on disk). *(Proposed and rejected: reloading once, quitting on a second crash.)* A hung page (`unresponsive`) is only logged: it often recovers.
+
+**Implementation**
+
+- `electron/main.js`: the DevTools shortcut checks `app.isPackaged` in `before-input-event`; the single-instance lock wraps `app.whenReady()`, and `second-instance` restores, shows and focuses the window `createWindow()` returns; `render-process-gone` logs and quits, and the window's `unresponsive` / `responsive` events are logged. The log is `problems.txt`, next to `launch-info.txt` in the user-data folder, one timestamped line per event.
+- Docs: `docs/desktop-build.md` ("Test builds", section 3), `docs/design-decisions.md` ("Desktop build (Steam)").
+
+**Verification**
+
+- Checked on the Mac with Electron run from a scratch entry file that imports `electron/main.js` (unpackaged, own user-data folder): a renderer crash forced with `webContents.forcefullyCrashRenderer()` writes `page gone: killed` to `problems.txt` and quits the game. A second launch on the same user-data folder quits at once (exit code 0), and the first copy gets `second-instance` and keeps a single window. On the Mac the first window doesn't come to the front over the terminal: macOS doesn't let a background app take focus that way.
+- Still to check: on the Steam Deck and Windows, a second launch brings the first window to the front; a packaged build ignores Ctrl+Shift+I, and `npm run desktop:start` still opens DevTools.

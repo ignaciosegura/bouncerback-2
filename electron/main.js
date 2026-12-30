@@ -1,7 +1,7 @@
 // Electron main process: the desktop wrapper around the web build in dist/ (see docs/desktop-build.md).
 // It never touches game state: it only opens the window and serves the files.
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, screen, shell } from 'electron'
-import { writeFile } from 'node:fs/promises'
+import { appendFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -63,21 +63,37 @@ function createWindow () {
     if (!url.startsWith(`${SCHEME}://`)) event.preventDefault()
   })
 
-  // F11 toggles fullscreen; Ctrl+Shift+I opens DevTools (test build convenience, reconsider before release)
+  // F11 toggles fullscreen; Ctrl+Shift+I opens DevTools, only when run unpackaged
+  // (npm run desktop:start), never in a build players get
   win.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return
     if (input.key === 'F11') {
       win.setFullScreen(!win.isFullScreen())
       event.preventDefault()
-    } else if (input.control && input.shift && input.key.toLowerCase() === 'i') {
+    } else if (!app.isPackaged && input.control && input.shift && input.key.toLowerCase() === 'i') {
       win.webContents.toggleDevTools()
       event.preventDefault()
     }
   })
 
+  // A crashed page would leave a black fullscreen window with nothing to press: the game quits
+  // instead (the saved data is on disk). A hung page often recovers, so it's only logged
+  win.webContents.on('render-process-gone', (event, details) => {
+    logProblem(`page gone: ${details.reason} (exit code ${details.exitCode})`).finally(() => app.quit())
+  })
+  win.on('unresponsive', () => logProblem('page unresponsive'))
+  win.on('responsive', () => logProblem('page responsive again'))
+
   // Once the page has loaded, the GPU process has started and its status is the real one
   win.webContents.once('did-finish-load', writeLaunchInfo)
   win.loadURL(START_URL)
+  return win
+}
+
+// Appends a line to problems.txt, next to launch-info.txt
+function logProblem (message) {
+  const file = path.join(app.getPath('userData'), 'problems.txt')
+  return appendFile(file, `${new Date().toISOString()} ${message}\n`).catch(() => {})
 }
 
 // A short report in the user-data folder (~/.config/bouncerback/ on Linux), to check on the Deck,
@@ -106,9 +122,24 @@ ipcMain.on('quit', (event) => {
   if (event.senderFrame?.url.startsWith(ORIGIN)) app.quit()
 })
 
-app.whenReady().then(() => {
-  serveDist()
-  createWindow()
-})
+// One copy at a time: a second launch (Steam's Play pressed twice, a double-click) would share
+// the saved data, and the two copies could overwrite each other's progress. It quits at once,
+// and the first copy's window comes to the front
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  let win = null
+  app.on('second-instance', () => {
+    if (!win || win.isDestroyed()) return
+    if (win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
+  })
+
+  app.whenReady().then(() => {
+    serveDist()
+    win = createWindow()
+  })
+}
 
 app.on('window-all-closed', () => app.quit())
