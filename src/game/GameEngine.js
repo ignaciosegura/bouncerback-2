@@ -160,7 +160,8 @@ export default class GameEngine {
     this.held = null
     this.pausedHeld = null // the hold cancelled by the pause: its atom is captured (or launched) on resume
     this.paddles = [] // every paddle instance, active or pooled, to update their flashes
-    this.gamepad = new GamepadReader()
+    // A controller that goes away releases what was down, so nothing stays held
+    this.gamepad = new GamepadReader({ releaseOnLoss: true })
 
     // End-of-level pictures: URL → promise of its texture (null if it failed to load). They are
     // this engine's own textures, outside PixiJS' Assets cache, so they're destroyed with it.
@@ -521,7 +522,7 @@ export default class GameEngine {
   // (the angle maps straight to the paddle: both have y pointing down). A capture button captures
   // when released, like a tap at the core, but a press with nothing to capture does nothing. With
   // the hold mechanic the press holds the atom and the release captures that same atom. The
-  // menu button pauses.
+  // menu button pauses, and so does a controller disconnecting, after what it held is released.
   handleGamepad () {
     // Resuming goes through the Pause overlay's RESUME button: the ticker (and this poll) is stopped
     if (this.gamepad.wasPressed(BUTTONS.MENU)) {
@@ -555,6 +556,10 @@ export default class GameEngine {
         this.setPaddle(stick)
       }
     }
+
+    // A pad that dies mid-level would otherwise keep losing lives. Another controller taking over
+    // doesn't pause: that's the player's choice
+    if (this.gamepad.justDisconnected) this.pause()
   }
 
   // Paddle input, shared by the pointer and the controller's sticks. `input` is the pointerId or

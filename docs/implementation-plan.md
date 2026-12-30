@@ -41,7 +41,7 @@ Known issues the user chose to deal with later. Don't fix them unprompted.
 - **Anticoherence atom escape (noted 2026-11-06):** the escape keeps its normal animation in the time-backwards level (Phases T1–T5) until a reversed version that still shows the player where the atom left is designed.
 - **Anticoherence score balance (noted 2026-11-06):** creating atoms scores capture points with no limit, and hold points are paid while one is held, so tapping the core can inflate the high score shared by all levels. Accepted for now; review it if it turns out to be a problem.
 - **FTP deploy safety (noted 2026-12-28, RT1-10 in `docs/red-team/report-1.md`):** `scripts/deploy-ftp.js` doesn't check the server's TLS certificate (`rejectUnauthorized: false`), and empties the remote `assets/` folder before uploading, so the live demo is broken during the upload, or for good if it fails halfway. The FTP settings are recent and work; the user chose to leave them as they are for now. When picked up: check the certificate by default (an explicit opt-out setting only if the host's certificate can't match `FTP_HOST`), and upload the new assets first, then the root files with `index.html` last, then delete the assets the new build doesn't use.
-- **Automated tests (noted 2026-12-28, RT1-13 in `docs/red-team/report-1.md`):** there are none; the user sees them as a project of their own, for later. The plan drafted with the report: Vitest (it reads `vite.config.js`, so `virtual:game-content` resolves), test files next to their modules, no DOM library (stub `localStorage` and `navigator.getGamepads()`), pure logic only. First modules to cover: `scoring.js`, `timeBackwards.js`, `levelLoader.js` (and the shared level validation of Phase 77), `levelProgress.js`, `highScore.js`, `konamiCode.js`, `GamepadReader` (with the cancel reports of Phase 74).
+- **Automated tests (noted 2026-12-28, RT1-13 in `docs/red-team/report-1.md`):** there are none; the user sees them as a project of their own, for later. The plan drafted with the report: Vitest (it reads `vite.config.js`, so `virtual:game-content` resolves), test files next to their modules, no DOM library (stub `localStorage` and `navigator.getGamepads()`), pure logic only. First modules to cover: `scoring.js`, `timeBackwards.js`, `levelLoader.js` (and the shared level validation of Phase 77), `levelProgress.js`, `highScore.js`, `konamiCode.js`, `GamepadReader` (with the release-on-loss reports of Phase 74).
 
 ---
 
@@ -54,45 +54,6 @@ The fixes for the issues found by `docs/red-team/report-1.md` (IDs RT1-01 … RT
 Suggested order: the High issues first (74–76), then 77–81 in any order. Phase 82 goes last: it's the largest change and needs checking by ear. RT1-11 is Phase D7, in the desktop & Steam cycle. RT1-10 (FTP deploy) and RT1-13 (tests) are deferred (see "Deferred Issues"). RT1-15 needs no code, only the device check listed in the report.
 
 When a phase is done, set its issues to "Fixed (Phase N)" in the report's summary table, then archive the phase as usual (to `docs/archive/cycle-3.md`) and mark it in `docs/implementation-status.md`.
-
----
-
-### Phase 74 — Interrupted input (RT1-01, RT1-02)
-
-**Progress:** the touch part (RT1-01) is done: `GameEngine.onPointerCancel()`, with its docs in `game-rules.md` ("Paddles", "Charged atom hold") and `design-decisions.md` ("Gameplay"), verified with the automated Chrome run below. The controller part (RT1-02) is pending, and its two proposed choices still need confirming. The shared `cancelInput()` below is still to be extracted from `onPointerCancel()` when the controller part is done.
-
-**Goal**
-
-An input that ends without a release (a touch the system cancels, a controller that disconnects or is replaced) never leaves a paddle, the core or a hold stuck. A controller that disconnects during play pauses the game.
-
-**Choices**
-
-The first two are confirmed with the user; the last two are proposed.
-
-- **A cancel isn't a release.** A cancelled drag places no paddle: its outline disappears, since the system took the touch, not the player. A pending capture (atom capture mechanic) doesn't fire.
-- **A cancelled hold ends as a pause ends it:** the held atom is captured and the hold's points are paid (`docs/game-controller.md`: "Pausing cancels the hold: the held atom is captured when the game resumes"). In ANTICOHERENCE the created atom is launched, as on a release. Rejected: letting a held atom go back to moving, which would be a new rule for players to learn.
-- **A controller that disconnects during play pauses the game**, like losing focus (only while playing, as every pause). A controller taken over by another doesn't pause: that's the player's choice.
-- **The controller reader reports cancelled buttons apart from released ones**, so a disconnect can never click a menu button. The menus keep what they do now (`menuNavigation.js` cancels a held menu press).
-
-**Implementation**
-
-- `src/game/GameEngine.js`:
-  - A native `pointercancel` listener (PixiJS v8 doesn't forward it), added in `bindInput()` and removed in `destroy()`. The native `pointerId` is the one PixiJS's events carry; check it while implementing.
-  - One `cancelInput(input)` path, shared by pointers and controller inputs: removes the input from `coreInputs`, `corePresses` and `heldCaptureButtons` without capturing; ends the hold if this input holds it (`releaseHold()`); drops its dragged paddle (`releaseDraggedPaddle()`) and calls `updatePaddleWarnings()`.
-  - `handleGamepad()`: cancelled buttons and sticks go to `cancelInput()`; a disconnect pauses.
-- `src/input/gamepad.js` (`GamepadReader`): when the active controller disappears or another one takes over, the buttons that were down are reported for one poll by a new `wasCancelled(button)`, while `wasReleased()` stays false for them; an engaged stick lost the same way is reported in `stick(name)` as `cancelled`; a disconnect with no controller left is reported for one poll (`justDisconnected`).
-
-**Docs**
-
-- `docs/game-controller.md`: "Gameplay" (a disconnect pauses), "How controllers are read" ("Presses, not holds": a button down when its controller goes away is cancelled, not released).
-- `docs/game-rules.md`, the "Charged atom hold" and "Paddles" sections: what a cancelled touch does.
-- `docs/design-decisions.md`, "Gameplay" and "Game controller": the choices above.
-
-**Verification**
-
-- Automated Chrome run: a synthetic `pointerdown` on the canvas, then a `pointercancel` with the same `pointerId`, while dragging a paddle, while pressing the core in a capture level and while holding an atom in a hold level: nothing stays stuck (no outline, the core grows back, the hold ends with its capture), and the next touches work normally.
-- On a phone (iOS and Android): start a drag or a hold, then the home or back gesture from the screen edge, and pulling down the notification shade.
-- Controller: in a hold level, hold a capture button and switch the controller off: the game pauses, and after RESUME nothing is held and the core is at full size. The same while dragging a paddle with a stick. With two controllers: hold a button on one, take over with the other. In the menus, switching a controller off while pressing a button doesn't click it.
 
 ---
 

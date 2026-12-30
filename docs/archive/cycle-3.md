@@ -905,6 +905,28 @@ Two rule changes to the `supercharged atom` mechanic (levels 7 to 9):
   - `docs/design-decisions.md`: the choices above, under "Gameplay".
   - `docs/game-instructions.md`: no change (it doesn't mention the supercharged atom).
 
+### Phase 74 — Interrupted input (RT1-01, RT1-02)
+
+**Goal**
+
+An input that ends without a release (a touch the system cancels, a controller that disconnects or is replaced) never leaves a paddle, the core or a hold stuck. A controller that disconnects during play pauses the game.
+
+**Choices** (all confirmed with the user)
+
+- **A cancelled touch isn't a release.** A cancelled drag places no paddle: its outline disappears, since the system took the touch, not the player. A pending capture (atom capture mechanic) doesn't fire.
+- **A cancelled hold ends as a pause ends it:** the held atom is captured and the hold's points are paid. In ANTICOHERENCE the created atom is launched, as on a release. Rejected: letting a held atom go back to moving, which would be a new rule for players to learn.
+- **A controller that disconnects during play pauses the game**, like losing focus (only while playing, as every pause). A controller taken over by another doesn't pause: that's the player's choice.
+- **A lost controller's buttons are reported as released** during play: a stick sets its paddle and a capture button captures, as when the player lets go. *(The plan proposed a separate "cancelled" report, so a lost controller would capture nothing; the user chose releases.)* The menus' reader doesn't get those releases, so a disconnect still never clicks a menu button.
+
+**Implementation**
+
+- `src/game/GameEngine.js`:
+  - A native `pointercancel` listener on the window, in the capture phase (PixiJS v8 doesn't forward it; its events carry the native `pointerId`), added in `bindInput()` and removed in `destroy()`. `onPointerCancel()` removes the pointer from `continuePresses`, `coreInputs` and `corePresses` without capturing, ends its hold (`releaseHold()`), and drops its dragged paddle (`releaseDraggedPaddle()`, then `updatePaddleWarnings()`).
+  - The engine's reader is created with `releaseOnLoss`. `handleGamepad()` pauses on `justDisconnected`, after the released buttons and sticks have been handled.
+  - The plan's shared `cancelInput()` wasn't needed: controller inputs go through their normal release path.
+- `src/input/gamepad.js` (`GamepadReader`): when the active controller disappears or another one takes over, its sticks are released, and with the new `releaseOnLoss` option its buttons that were down are reported by `wasReleased()` for one poll; the controller taking over is read from the next poll. `justDisconnected` is true for one poll when no controller is left.
+- Docs: `game-rules.md` ("Paddles", "Charged atom hold"), `game-controller.md` ("Gameplay", "How controllers are read"), `design-decisions.md` ("Gameplay", "Game controller").
+
 ## Verification
 
 - Game controller, menus (test with the Trust GXT pad; terms as in `docs/game-controller.md`): on the Intro the controller does nothing; clicking the button still starts the music. On the Main Menu nothing is selected until the controller is used; the first push or bottom face button press selects PLAY without activating it. The d-pad and the left stick move the selection (one step per push, holding doesn't repeat, no wrap-around); the bottom face button and RT activate it with the same transition as a click; the new screen arrives with its first item selected. Level Select: all five levels and BACK are reachable. Settings: up / down between MUSIC, SFX and BACK, left / right between `-` and `+`; the bottom face button on `-` / `+` changes the volume one step per press and keeps it selected. The right face button on Level Select / Settings goes back to the Main Menu; it does nothing on the Main Menu, Game Over and You Win!. The credit links are never selected. The selected button shows line, gap, line, all the same thickness, outside its border, and the layout doesn't move; the `-` / `+` steps show it inside. The selection fades, tints and shakes with its button during the screen-out. Presses during a transition do nothing. A mouse click or tap hides the selection, and the next controller press brings it back on the first item. A controller with a slightly drifting stick at rest doesn't move the selection.
@@ -1006,3 +1028,5 @@ Two rule changes to the `supercharged atom` mechanic (levels 7 to 9):
 - Supercharged atom (Phase 73), in the game: If it escapes, it costs a life as before. If it is held or still in the ring when the timer runs out, it scores the containment points and gives no life.
 - Supercharged atom (Phase 73), in the game: Winning after the capture pays the lives bonus with the extra life included. TRY AGAIN starts with the level's own lives.
 - Supercharged atom (Phase 73), in the game: The level table's maximum scores drop only in levels 7 to 9. Levels 1 to 6 play as before.
+- Interrupted input (Phase 74), checked in headless Chrome with synthetic `pointerdown` / `pointercancel` events and a stubbed `navigator.getGamepads()`: a cancelled paddle drag leaves no outline and the next tap sets a paddle; a cancelled core press in a capture level captures nothing; a cancelled hold captures the atom and stops scoring. A controller disconnecting while a stick drags sets the paddle and pauses; while a capture button is down in a capture level, it captures and pauses; while holding, the atom is captured, scoring stops, and after RESUME nothing is held and the core is at full size. The reader, tested in Node: one release per button on a disconnect or takeover with `releaseOnLoss`, none without it, one `justDisconnected` poll.
+- Interrupted input (Phase 74), still to check: on a phone (iOS and Android), start a drag or a hold, then the home or back gesture from the screen edge, and pulling down the notification shade. With a real controller: switch it off during play (hold level, stick drag); with two controllers, hold a button on one and take over with the other; in the menus, switching a controller off while pressing a button doesn't click it (not confirmed in the automated run).

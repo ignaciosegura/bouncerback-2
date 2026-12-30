@@ -104,7 +104,7 @@ The demo build for the web (`vite --mode demo`), now complete; its phases are in
 
 The fixes for `docs/red-team/report-1.md`, planned in `docs/implementation-plan.md`; the choices marked "proposed" there are still to confirm with the user. RT1-10 (FTP deploy) and RT1-13 (tests) are deferred. Completed phases go to `docs/archive/cycle-3.md`.
 
-- [ ] **Phase 74** — Interrupted input: cancelled touches, controllers disconnected or replaced (RT1-01, RT1-02)
+- [x] **Phase 74** — Interrupted input: cancelled touches, controllers disconnected or replaced (RT1-01, RT1-02) — *checked in headless Chrome with synthetic touches and a stubbed controller; not yet on a phone or with a real controller*
 - [ ] **Phase 75** — When the game can't run: no WebGL, React render errors, lost WebGL context (RT1-03, RT1-14)
 - [ ] **Phase 76** — The Konami Code keeps the real progress (RT1-04)
 - [ ] **Phase 77** — One level validator for the script, the build and the game (RT1-05)

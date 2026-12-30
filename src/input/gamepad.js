@@ -78,26 +78,43 @@ export function watchGamepads (onChange) {
  *
  * Presses are detected between polls: a button already held when reading starts (first poll,
  * after reset(), or when the active controller changes) never counts as a press.
+ *
+ * When the active controller goes away (disconnected, or another one takes over), its sticks are
+ * released, and `justDisconnected` is true for one poll if no controller is left. Its buttons that
+ * were down are reported by wasReleased() for one poll only with `releaseOnLoss` (gameplay, where a
+ * button must never stay down); otherwise they just stop being down, so a menu press is cancelled,
+ * never clicked.
  */
 export class GamepadReader {
-  constructor () {
+  constructor ({ releaseOnLoss = false } = {}) {
+    this.releaseOnLoss = releaseOnLoss
     this.index = null // navigator index of the active controller
     this.buttons = []
     this.previousButtons = []
     this.sticks = {}
     this.recordOnly = true
+    this.justDisconnected = false
     this.resetSticks()
   }
 
   poll () {
     const pad = this.pickActive(standardGamepads())
-    if (!pad) {
-      // No controller: everything is released, and the next one starts fresh
-      this.index = null
+    const lostActive = this.index !== null && pad?.index !== this.index
+    this.justDisconnected = lostActive && !pad
+    if (lostActive) {
+      // The active controller went away: with releaseOnLoss its buttons that were down are released
+      // on this poll, and the one taking over (if any) is read from the next one
+      const released = this.releaseOnLoss ? this.buttons : []
+      this.index = pad?.index ?? null
       this.buttons = []
-      this.previousButtons = []
+      this.previousButtons = released
       this.resetSticks()
       this.recordOnly = true
+      if (released.some(Boolean)) return
+    }
+    if (!pad) {
+      // No controller: everything is up, and the next one starts fresh
+      this.previousButtons = []
       return
     }
 
@@ -133,7 +150,8 @@ export class GamepadReader {
     return this.isDown(button) && this.previousButtons[button] !== true
   }
 
-  // Up now, down on the previous poll. Never reported on a record-only poll or with no controller.
+  // Up now, down on the previous poll. Never reported on a record-only poll or with no controller,
+  // except on the poll where the active controller goes away, with releaseOnLoss
   wasReleased (button) {
     return !this.isDown(button) && this.previousButtons[button] === true
   }
