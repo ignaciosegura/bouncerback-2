@@ -100,6 +100,20 @@ The demo build for the web (`vite --mode demo`), now complete; its phases are in
 - [x] **Phase 72** — CAPACITY on the Game Over and You Win! screens (the score as a percentage of the level's score ceiling, floored to one decimal and capped at 100%, in place of the hidden MAX) — *checked in headless Chrome at 1920x1080, 844x390 and 640x480, the screens opened directly; not reached by playing a level*
 - [x] **Phase 73** — Supercharged atom: later, and worth an extra life (generated when three quarters of the level's time are consumed instead of half; capturing it gives one life, with no maximum) — *spawn timing and life gain checked with a stubbed engine; not played in the running game*
 
+## Red-Team Report 1 fixes (Phases 74–82) — ⏳ Pending
+
+The fixes for `docs/red-team/report-1.md`, planned in `docs/implementation-plan.md`; the choices marked "proposed" there are still to confirm with the user. RT1-10 (FTP deploy) and RT1-13 (tests) are deferred. Completed phases go to `docs/archive/cycle-3.md`.
+
+- [ ] **Phase 74** — Interrupted input: cancelled touches, controllers disconnected or replaced (RT1-01, RT1-02)
+- [ ] **Phase 75** — When the game can't run: no WebGL, React render errors, lost WebGL context (RT1-03, RT1-14)
+- [ ] **Phase 76** — The Konami Code keeps the real progress (RT1-04)
+- [ ] **Phase 77** — One level validator for the script, the build and the game (RT1-05)
+- [ ] **Phase 78** — Pausing and silence while the player is away (RT1-07)
+- [ ] **Phase 79** — Score updates and the high score (RT1-08)
+- [ ] **Phase 80** — No waits without a way out: screen transitions, end-of-level picture (RT1-09)
+- [ ] **Phase 81** — Sound voice bookkeeping (RT1-12)
+- [ ] **Phase 82** — Game time follows the music: the start waits for the track (RT1-06)
+
 ## Time Goes Backwards (Anticoherence) — ✅ Complete
 
 Planned in `docs/time-goes-backwards-implementation-plan.md`, with its own numbering (T1, T2…); completed phases go to `docs/archive/time-goes-backwards.md`.
@@ -120,3 +134,4 @@ Runs on its own, in parallel with the numbered cycles (see `docs/desktop-build.m
 - [x] **Phase D3** — Escape key on desktop (desktop builds only: menus → Main Menu, nothing on the Main Menu and the Intro, pauses in a level and resumes on the Pause Overlay, leaves the level from the Gameplay Tips; the web and mobile builds ignore it)
 - [x] **Phase D4** — ENTER BOUNCERBACK with the controller on desktop (desktop builds only: the Intro button is selectable, and the press that connects the controller, bottom face button or RT, enters on its release; the autoplay policy is set explicitly in Electron; the web and mobile builds still ignore the controller on the Intro) — *checked on the Mac; the Steam Deck check goes with the Phase D1 test*
 - [x] **Phase D5** — Windows test build (Windows x64 `.zip` of the unpacked app, `Bouncerback.exe` with icon and version information, built on the Mac with electron-builder, unsigned; no change in `src/`) — *checked under CrossOver on the Mac (bottle on DXVK, launched with `--in-process-gpu`); a real Windows PC test is still needed before release*
+- [ ] **Phase D7** — Desktop release hardening (DevTools only with `--devtools` or unpackaged, one copy at a time, a crashed page reloads once; RT1-11 of `docs/red-team/report-1.md`)

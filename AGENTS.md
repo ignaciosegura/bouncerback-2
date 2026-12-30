@@ -32,6 +32,7 @@ Read the relevant docs before implementing anything. Do not guess at conventions
 | `docs/implementation-status.md` | Which implementation phases are completed and which are pending | Planning a new phase (for its number) or completing one (to mark it) |
 | `docs/implementation-plan.md` | The phases still pending, and where new phases are planned | Planning a new phase, or implementing a pending one |
 | `docs/design-decisions.md` | Design decisions taken while planning, with their reasons | Changing how an existing area works, to know why it is the way it is. Read only the section for that area |
+| `docs/red-team/` | Red-team reports (`report-1.md`, …): ways the game could fail or the code could cause trouble, found by deliberately trying to break it. Each issue has an ID (`RT1-01`), a severity, how it was established, and the phase that fixes it | Fixing one of their issues (update its status in the report's summary), or doing a new red-team review (read the previous reports first, including their "Checked and holding up" section, and number the new one after them) |
 | `docs/archive/` | Completed phases, one file per development cycle — history only | Only when working on, or asked about, a past phase (move a completed phase here) |
 | `docs/react-pixi-example.jsx` | Reference example of a React + PixiJS component integration | Creating a new React component that hosts a PixiJS application |
 | `docs/react-pixi-usage-example.jsx` | Reference example of using that component | Same as above |
