@@ -303,6 +303,41 @@ The beat grid the game plays on stays on the music's beat, whatever the network,
 
 ---
 
+### Phase 83 — Visual restyle after the promo art, gameplay (on hold)
+
+**On hold: the visuals are not approved. Don't implement until they have been changed and approved.**
+
+**Goal.** The gameplay is solid but its look is plain, while the promo art (a dark blue starry sky, glowing white shapes with cyan and magenta halos, a white atom with a comet tail) is much richer. This phase brings part of that style into the game.
+
+**Mockups** (`docs/mockups/restyle/`, proposals only: the ones in `docs/mockups/` still describe the game). They are static pictures at the 1080px reference, without the CRT or the zoom blur. `build.js` there draws them; change it to try new visuals.
+
+**Direction so far**
+
+- Background: a navy-to-cyan gradient with stars, both drawn in code (no images).
+- Colored glow around the ring, core, paddles and atoms. White atoms get a magenta halo; charged and supercharged atoms glow in their own color.
+- A magenta copy of each paddle, offset a few pixels.
+- One life left: the same picture in a dark-to-red palette with a red glow, in place of the flat dark red background. It should communicate risk and urgency.
+- HUD (score, time, high score, lives): unchanged.
+- No wireframe sphere (the promo art's grid).
+
+**Not in this phase, not decided yet**
+
+- Comet tails and debris on the atoms (drawn in the mockups; to be judged in motion).
+- Dark menus with a glowing logo (the MAIN MENU mockup). The largest job: the menu styles, the logo, and the background animation, which was made for a light background.
+
+**Implementation notes**
+
+- The glow needs a new pass where each object sets its halo color: the current bloom only spreads an object's own color, so white stays white.
+- The glow is part of the game's style, so it stays on with OLD TV off (the bloom doesn't).
+- Docs to rewrite: the black background and color rules in `AGENTS.md`, and "The background", "CRT effect", "Visual feedback" and "Colors" in `docs/graphical-specs.md`; `docs/post-processing.md` for the new pass; `docs/mockups/`.
+
+**Verification**
+
+- In motion: atoms, charge colors and the paddle replacement warning stay easy to read. A white atom with a magenta halo isn't mistaken for the supercharged one.
+- The glow, phosphor trails, zoom blur and scanlines together don't turn to mush; the zoom blur doesn't smear the stars.
+- Performance on a real phone.
+- OLD TV on and off, one life left and an extra life back, and the levels where time goes backwards.
+
 ### Phase D1 — Desktop test build for the Steam Deck
 
 **Goal**

@@ -114,6 +114,10 @@ The fixes for `docs/red-team/report-1.md`, planned in `docs/implementation-plan.
 - [ ] **Phase 81** — Sound voice bookkeeping (RT1-12)
 - [ ] **Phase 82** — Game time follows the music: the start waits for the track (RT1-06)
 
+## Visual restyle (Phase 83) — ⏳ On hold
+
+- [ ] **Phase 83** — Visual restyle after the promo art, gameplay (on hold: the visuals must be changed and approved first; proposal mockups in `docs/mockups/restyle/`)
+
 ## Time Goes Backwards (Anticoherence) — ✅ Complete
 
 Planned in `docs/time-goes-backwards-implementation-plan.md`, with its own numbering (T1, T2…); completed phases go to `docs/archive/time-goes-backwards.md`.

@@ -21,6 +21,7 @@ root/
     └── fonts/                      # Font files for the game (TTF and OTF formats).
 └── docs/                           # Documentation for the implementation
     ├── mockups/                    # Reference images for layout and style
+    │   └── restyle/                # Proposal mockups for the visual restyle (Phase 83, not the current look) and the script that draws them
     ├── archive/                    # Completed implementation phases, one file per development cycle (history only)
     ├── red-team/                   # Red-team reports (report-1.md, …): issues found by trying to break the game, with IDs, severities and the phases that fix them
     ├── design-decisions.md         # Design decisions taken while planning, with their reasons
